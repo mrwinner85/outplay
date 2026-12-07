@@ -17,6 +17,7 @@ function clearRoundNotice(){
 function showRoundNotice(row){
  LiveLab.outcome(row);
  if(!row||page!==row.game||lockRequired(page)||document.hidden||document.querySelector('#dialog').open||needsReview(ledger(),row))return;
+ if(Theatre.active()&&Theatre.xray()&&typeof Controvoce!=='undefined')return;
  if(Theatre.active()&&!Theatre.xray()){
   if(['roulette','video','slot','blackjack'].includes(page))return;
   const box=document.querySelector('#round-notice');clearTimeout(noticeTimer);

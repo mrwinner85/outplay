@@ -1,0 +1,20 @@
+/* Controvoce: live counter-voice over the table (X-ray on) */
+.cv-layer{position:absolute;inset:0;z-index:30;pointer-events:none;font-family:Inter,system-ui,sans-serif}
+.cv-hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100% - 24px);border-radius:14px;overflow:hidden;background:rgba(3,20,28,.88);border:1px solid #78e5ff80;box-shadow:0 8px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.cv-cell{display:grid;gap:1px;padding:7px 14px;white-space:nowrap}
+.cv-cell+.cv-cell{border-left:1px solid #78e5ff30}
+.cv-cell small{font:700 .58rem/1.1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#9fe6f5}
+.cv-cell b{font:800 .98rem/1.2 system-ui;color:#fff}
+.cv-neg b{color:#ff8a7a}.cv-pos b{color:#9dffb0}
+.cv-rate b{color:#ffd27a}
+.cv-pop{position:absolute;left:50%;top:74px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));padding:16px 20px 14px;border-radius:18px;background:rgba(6,18,26,.95);border:2px solid #78e5ff;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 6px rgba(120,229,255,.12);color:#fff;animation:cv-in .5s cubic-bezier(.2,1.3,.4,1) both,cv-out .6s ease forwards}
+.cv-pop small{display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:999px;background:#78e5ff;color:#03202a;font:800 .66rem/1.2 system-ui;letter-spacing:.12em;text-transform:uppercase}
+.cv-pop strong{display:block;font:800 clamp(1.15rem,2.4vw,1.6rem)/1.2 system-ui;letter-spacing:-.01em}
+.cv-pop p{margin:.45em 0 0;font:500 .95rem/1.4 system-ui;color:#d7f6ff}
+.cv-alarm{border-color:#ff6a4d;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 6px rgba(255,106,77,.18)}
+.cv-alarm small{background:#ff6a4d;color:#fff}
+.cv-warn{border-color:#ffc65a}.cv-warn small{background:#ffc65a;color:#2a1a00}
+@keyframes cv-in{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
+@keyframes cv-out{to{opacity:0;transform:translate(-50%,-8px)}}
+@media (max-width:820px){.cv-hud{top:6px;flex-wrap:wrap;justify-content:center}.cv-cell{padding:5px 9px}.cv-cell b{font-size:.82rem}.cv-rate{display:none}.cv-pop{top:auto;bottom:118px}}
+@media (prefers-reduced-motion:reduce){.cv-pop{animation:cv-out .6s ease 6.4s forwards}}

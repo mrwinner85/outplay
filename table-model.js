@@ -124,5 +124,6 @@ function markFeedback(l,row){
  row.events=events;
  if(!events.length)l.seen=row.id;
 }
-const needsReview=(l,r)=>!!(r?.events?.length&&l.seen!==r.id&&r.phase!=='sala'&&(typeof Theatre==='undefined'||!Theatre.active()||Theatre.xray()));
+// At the live tables the counter-voice speaks inline (Controvoce): no blocking report.
+const needsReview=(l,r)=>!!(r?.events?.length&&l.seen!==r.id&&r.phase!=='sala'&&(typeof Theatre==='undefined'||!Theatre.active()||(Theatre.xray()&&typeof Controvoce==='undefined')));
 function eventText(r){return (r.events||[]).map(k=>({near:r.game==='roulette'?'La pallina si è fermata accanto a un tuo pieno. Al prossimo giro ciascun numero ha ancora una possibilità su 37.':'Prima quasi vincita. I simboli vicini a una combinazione non cambiano le probabilità del giro successivo.',partial:'Prima perdita travestita da vincita. Il ritorno lordo è inferiore alla posta.',raise:'Hai aumentato la posta dopo una perdita. Aumenta la somma esposta.'})[k]).join(' ')}

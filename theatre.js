@@ -32,7 +32,7 @@ const Theatre=(()=>{
   const poor=balance(l)<=0&&!inMotion;
   const credit=poor?'<div class="th-credit"><b>'+ (reservedStakes(l)?'Credito impegnato':'Saldo esaurito')+'</b>'+btn('Ricarica fiche','refill','ghost')+'</div>':'';
   const guide=xray()&&s.liveTour?.session===session.id&&s.liveTour.step&&!s.liveTour.done&&!s.liveTour.skip?LiveLab.tourCard():'';
-  return '<section class="theatre th-'+k+(xray()?' th-xray':' th-sala')+'" aria-label="'+esc(gameNames[k])+'">'+head()+'<div class="th-body"><div class="th-play">'+credit+table+'</div>'+(xray()?explanation(k,visible,sessionStats(visible)):'')+'</div>'+(guide?'<div class="th-tour">'+guide+'</div>':'')+'</section>';
+  return '<section class="theatre th-'+k+(xray()?' th-xray':' th-sala')+'" aria-label="'+esc(gameNames[k])+'">'+head()+'<div class="th-body"><div class="th-play">'+credit+table+(xray()&&typeof Controvoce!=='undefined'?Controvoce.render(k,visible):'')+'</div>'+(xray()?explanation(k,visible,sessionStats(visible)):'')+'</div>'+(guide?'<div class="th-tour">'+guide+'</div>':'')+'</section>';
  }
  function stopAuto(){if(typeof AuroraRoom!=='undefined')AuroraRoom.stop()}
  function enterPhase(to){
