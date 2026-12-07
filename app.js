@@ -100,7 +100,7 @@ installExpansion();page=location.hash.slice(1) in pages?location.hash.slice(1):'
 (()=>{let v0=null;
  const chk=async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!v||v.length>40)return;if(v0===null){v0=v;return}
   if(v===v0)return;
-  if(!isGame(page)&&!$('#dialog').open){location.reload();return}
+  if(!$('#dialog').open&&(!isGame(page)||!inMotion)){location.reload();return}
   if(!document.getElementById('op-update')){const b=document.createElement('button');b.id='op-update';b.type='button';b.textContent='Nuova versione disponibile · Aggiorna';b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:70;background:#ff500b;color:#fff;font-weight:700;padding:10px 16px;border-radius:24px;box-shadow:0 8px 24px #0008';b.onclick=()=>location.reload();document.body.appendChild(b)}
  }catch(e){}};
  chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});

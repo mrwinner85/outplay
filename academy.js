@@ -30,7 +30,7 @@ function extraAction(a,v){
  if(lockRequired(page)&&a==='impulse'){openModal('Aiuto gratuito','Prenditi un momento',emergencyBox()+'<p>Appoggia il telefono e scegli una persona da chiamare.</p>');return true}
  if(Articles.action(a,v)||Onboard.action(a,v)||BetPanel.action(a,v)||Checkin.action(a,v)||Guide.action(a,v)||AutoPlay.action(a,v)||ProfileJourney.action(a,v)||Theatre.action(a,v)||LiveLab.action(a,v))return true;
  switch(a){
- case 'quick':unlocked=false;if($('#dialog').open)closeModal();draw();sessionStorage.removeItem('outplay.unlocked');location.replace('about:blank');return true;
+ case 'quick':quickExit();return true;
  case 'urgentbox':openModal('Contatti','Hai bisogno di aiuto?',emergencyBox());return true;
  case 'role':s.role=v;s.introduced=true;save();if(v==='family'){closeModal();go('famiglia')}else openModal('Inizia il percorso','Conferma la tua età','<p>Le simulazioni sono riservate ai maggiorenni. Puoi usare il supporto personale a qualsiasi età.</p>'+btn('Ho almeno 18 anni','adultpg')+' '+btn('Continua con il solo supporto','pgsi','ghost'));return true;
  case 'adultpg':s.adult=true;save();pgForm();return true;
@@ -58,3 +58,16 @@ function extraAction(a,v){
  return false;
 }
 document.addEventListener('submit',e=>{if(e.target.dataset.flow!=='lesson')return;const data=new FormData(e.target),i=Number(data.get('chapter'));if(i>(s.chapter||0)||!chapters[i])return;s.chapter=Math.max(s.chapter||0,i+1);s.chapterNotes={...s.chapterNotes,[i]:data.get('insight')};log('chapter','Tappa · '+chapters[i][0],data.get('insight'));closeModal();go('capitoli');notify('Rivelazione disponibile al tavolo.')});
+
+// Uscita rapida: ferma tutto, nasconde l'app e porta su una pagina neutra.
+function quickExit(){
+ try{unlocked=false;sessionStorage.removeItem('outplay.unlocked')}catch(_){}
+ try{if(typeof AutoPlay!=='undefined')AutoPlay.stop()}catch(_){}
+ try{if(s.labSession&&!s.labSession.suspended){s.labSession.suspended=Date.now();save()}}catch(_){}
+ try{document.querySelectorAll('video,audio').forEach(m=>m.pause());if(typeof RoomSound!=='undefined')RoomSound.reset()}catch(_){}
+ try{const d=document.getElementById('dialog');if(d&&d.open)d.close()}catch(_){}
+ try{document.title='Nuova scheda';const c=document.createElement('div');c.id='quick-cover';c.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fff;color:#777;display:grid;place-items:center;font:15px system-ui';c.innerHTML='<a href="./" style="color:#888;text-decoration:none">Tocca per tornare</a>';document.body.appendChild(c)}catch(_){}
+ const url='https://www.google.com/';
+ try{history.replaceState(null,'','./')}catch(_){}
+ setTimeout(()=>{try{location.replace(url)}catch(_){try{location.href=url}catch(__){}}},30);
+}

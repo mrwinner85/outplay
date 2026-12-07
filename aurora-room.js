@@ -72,7 +72,7 @@ const AuroraRoom=(()=>{
   const free=rolling?motion.row.stake===0:!!l.bonus,unit=rolling?motion.row.unit:selected(l),ready=rolling||balance(l)>=unit||free;
   const msg=cabinetMessage(out,rolling,l);
   const settledWin=!rolling&&out?.returned>0;
-  const canRefill=!free&&balance(l)<Math.min(unit,typeof LOW_CREDIT!=='undefined'?LOW_CREDIT:1);
+  const canRefill=!free&&balance(l)<unit&&(typeof lowCredit!=='function'||lowCredit(l));
   const pressed=(state)=>'aria-pressed="'+state+'"';
   const cue=!rolling&&lastCue&&out?.id===lastCue.row&&performance.now()-lastCue.start<lastCue.hold?lastCue:null;
   const freeIntro=free&&!rolling?'<div class="ar-award ar-free"'+(cue&&settledWin?' hidden':'')+'>'+(typeof SlotFx!=='undefined'&&!cue?SlotFx.overlay('intro',0):'')+'<small>Le lune di Iside</small><strong>Giro gratis</strong><button type="button" data-act="ar-spin">Gioca il giro gratis</button></div>':'';
