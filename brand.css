@@ -1,0 +1,64 @@
+/* OUTPLAY brand palette: the logo's cream and signal orange on warm charcoal.
+   Loaded last so it re-colours the app shell; the game rooms keep their own casino look. */
+:root{--brand:#ff500b;--brand-hi:#ff6f33;--brand-soft:#ff9a6b;--cream:#f5e9d5;
+ --ink:#f5ede2;--sub:#b9ada0;--green:#ff500b;--line:#3a302a;--paper:#100d0c;--white:#1a1513;--mint:#ffb48f;--accent:#ff7a3d;--soft:#241d19;--hair:#4a3a31;--support:#ffcfb6}
+body{background:radial-gradient(ellipse at 95% -10%,rgba(255,80,11,.16) 0,transparent 38%),radial-gradient(ellipse at -10% 110%,rgba(245,233,213,.05) 0,transparent 40%),var(--paper)}
+.brand img{filter:none}
+aside#rail,.shell>header{background:#141110;border-color:#2c2521}
+.rail-label{color:#8d7f72}
+.nav{color:#c9beb2}.nav:hover,.secondary:hover{background:#221b17}
+.nav.active{color:#ffd9c4;background:linear-gradient(90deg,rgba(255,80,11,.22),rgba(255,80,11,.06));box-shadow:inset 3px 0 0 var(--brand)}
+.brand,.crumb b{color:var(--cream)}
+.urgent{background:rgba(255,80,11,.12);border-color:rgba(255,80,11,.5);color:#ffd5c0}.urgent:hover{background:rgba(255,80,11,.22)}.urgent .ic{stroke:#ff9a6b}
+.kicker,.eyebrow,.textbtn,.summaryhead .textbtn,.featuremark{color:var(--brand-soft)}
+.kicker i{background:var(--brand)}
+.primary,.goldbtn,.tablelink{background:var(--brand);border:1px solid var(--brand);color:#fff;font-weight:700}
+.primary:hover,.goldbtn:hover,.tablelink:hover{background:var(--brand-hi);color:#fff}
+.slot .tablelink{background:var(--brand);border-color:var(--brand);color:#fff}
+.ghost,.light{background:#211a17;border-color:#4a3c34;color:var(--cream)}.ghost:hover,.light:hover{background:#2c231e}
+.card,.panel,.tool,.summarypanel,.profileline,.ledgerpanel,.instrument,.salon-game{background:#1a1513;border-color:#362c26}
+.tool:hover,.salon-game:hover,.salon-game:focus-visible{border-color:rgba(255,80,11,.6)}
+.today-lead{background:linear-gradient(120deg,#2b1c14,#181311 70%);border-color:#4a3429}
+.today-lead small,.lesson-row small,.live-panel time,.cab-tile small{color:var(--brand-soft)}
+.support-card,.lesson-row,.live-panel{background:#1a1513;border-color:#3e322b}
+.support-card p,.support-card blockquote{color:#e2d8cc}
+.lesson-row>span{color:var(--brand-soft)}
+.hotlines b{color:var(--brand-soft)}
+.journey-panel{background:radial-gradient(ellipse at 100% 0,rgba(255,80,11,.18),transparent 62%),#171210!important;border-color:#3e322b!important}
+.journey-panel strong{color:var(--brand-soft)}
+.hero{background:#24180f}.hero:after{background:linear-gradient(90deg,#1d140f 10%,rgba(29,20,15,.94) 36%,transparent 80%)}.hero .eyebrow{color:#ffb48f}
+.card-title>.ic,.statusline,.actionlink,.accent{color:var(--mint)}.dot{background:var(--brand)}
+.strip,.strip.gold,.strip.rose{background:#241a15;color:#ff9a6b;--cover:#241a15}
+.strip:before,.strip:after{background:repeating-radial-gradient(ellipse at 2% 90%,transparent 0 11px,rgba(255,80,11,.14) 12px 13px,transparent 14px 18px)}
+.tile-icon{background:#2a1d16;color:#ffb48f;border-color:#4a3429}
+.badge{background:#221a16;color:#e8d9c8;border-color:#463830}
+.catalogfilters button,.modebar button,.bet-sides button{background:#1a1513;border-color:#3e322b;color:#d4c8bb}
+.catalogfilters button[aria-pressed=true],.modebar button[aria-pressed=true],.bet-sides button[aria-pressed=true]{color:#ffd9c4;background:rgba(255,80,11,.16);border-color:rgba(255,80,11,.6)}
+.salon-intro h1 span,.studio-heading h1 span,.featurecopy h2 em{color:var(--brand-soft)}
+.featuretable{border-color:#4a3429}
+dialog{background:#1a1513;border-color:#3e322b}
+.modalhead .x,.x{background:#2a221d;color:var(--cream)}
+.option[aria-pressed=true]{background:rgba(255,80,11,.14);border-color:rgba(255,80,11,.7)}.option[aria-pressed=true] .radio{border-color:var(--brand)}
+.bar{background:#2c241f}.bar i{background:var(--brand)}
+.detail,.mechanism,.blockedline{background:#241c18;color:#eadfd2}
+.field input,.field select,textarea{background:#120f0d;border-color:#4a3c34;color:var(--ink)}
+.switchrow input{accent-color:var(--brand)}
+.toast{background:var(--cream);color:#1a1210}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.shell>header button:focus-visible,.support-card button:focus-visible{outline-color:var(--brand-soft)}
+footer{color:#a2968a;border-color:#2c2521}
+body{background-attachment:fixed}
+.hero:before{filter:hue-rotate(-125deg) saturate(.9) brightness(.9)}
+/* onboarding journey in brand colours */
+#dialog:has(.profile-journey){--j-accent:#ff7a3d;--j-deep:#1c1411;background:radial-gradient(ellipse at 96% 2%,rgba(255,80,11,.22),transparent 48%),linear-gradient(144deg,#1d1512,#191311 53%,#120e0c);border-color:#4e3b31}
+#dialog:has(.profile-journey)::backdrop{background:rgba(10,7,6,.82)}
+#modal:has(.profile-journey) :focus-visible{outline-color:#ff9a6b}
+.journey-track i{background:#4a3c34}
+.journey-opt{border-color:#5a4840}
+.journey-opt:hover,.journey-opt.selected,.journey-opt[aria-pressed=true]{color:#ffe3d4;background:rgba(255,80,11,.14)}
+.journey-opt b{color:#fff}
+#modal:has(.profile-journey) .primary{background:var(--brand);border-color:var(--brand);color:#fff}
+#modal:has(.profile-journey) .ghost{border-color:#6a564b}
+.journey-reveal strong,.journey-range output,.journey-id small{color:#ff9a6b}
+.journey-chart{background:#16100e;border-color:#5a4840}.journey-chart polyline{stroke:#ff7a3d}
+.journey-id{background:linear-gradient(127deg,#2a1a12,#21160f 50%,#1a1310 89%);border-color:#6a4d3d}
+.journey-tags span{background:rgba(40,26,20,.8);border-color:#7a5d4c}
