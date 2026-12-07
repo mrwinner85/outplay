@@ -34,7 +34,7 @@ const Theatre=(()=>{
   const guide=xray()&&s.liveTour?.session===session.id&&s.liveTour.step&&!s.liveTour.done&&!s.liveTour.skip?LiveLab.tourCard():'';
   return '<section class="theatre th-'+k+(xray()?' th-xray':' th-sala')+'" aria-label="'+esc(gameNames[k])+'">'+head()+'<div class="th-body"><div class="th-play">'+credit+table+(xray()&&typeof Controvoce!=='undefined'?Controvoce.render(k,visible):'')+'</div>'+(xray()?explanation(k,visible,sessionStats(visible)):'')+'</div>'+(guide?'<div class="th-tour">'+guide+'</div>':'')+'</section>';
  }
- function stopAuto(){if(typeof AuroraRoom!=='undefined')AuroraRoom.stop()}
+ function stopAuto(){if(typeof AuroraRoom!=='undefined')AuroraRoom.stop();if(typeof AutoPlay!=='undefined')AutoPlay.stop()}
  function enterPhase(to){
   if(!active()||!s.labSession||to===phase())return;
   stopAuto();clearRoundNotice();LiveStage.stopSpeech();
@@ -61,6 +61,7 @@ const Theatre=(()=>{
   if(s.liveTour?.session===s.labSession.id)LiveLab.afterDraw();
   if(typeof Checkin!=='undefined'&&Checkin.needsEntry()&&!document.getElementById('dialog').open)setTimeout(()=>{if(Checkin.needsEntry()&&!document.getElementById('dialog').open)Checkin.entry()},350);
   else if(typeof Guide!=='undefined')Guide.attach(page);
+  if(typeof AutoPlay!=='undefined')AutoPlay.tick(page);
  }
  function menu(){
   const screen=!!document.fullscreenEnabled||!!document.documentElement?.webkitRequestFullscreen;
@@ -74,6 +75,7 @@ const Theatre=(()=>{
  }
  function beforeExit(){
   if(!active()||!s.labSession)return;
+  if(typeof Guide!=='undefined')Guide.hide();
   stopAuto();if(inMotion)return;
   // Closing a targeted session opens the second phase, even if the switch remained off.
   if(!xray()){s.labSession.studioPhase='xray';save();draw()}

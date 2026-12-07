@@ -28,7 +28,7 @@ async function shareWeek(){
 function extraAction(a,v){
  if(lockRequired(page)&&!['pinunlock','quick','urgentbox','close','impulse'].includes(a))return true;
  if(lockRequired(page)&&a==='impulse'){openModal('Aiuto gratuito','Prenditi un momento',emergencyBox()+'<p>Appoggia il telefono e scegli una persona da chiamare.</p>');return true}
- if(Onboard.action(a,v)||BetPanel.action(a,v)||Checkin.action(a,v)||Guide.action(a,v)||ProfileJourney.action(a,v)||Theatre.action(a,v)||LiveLab.action(a,v))return true;
+ if(Onboard.action(a,v)||BetPanel.action(a,v)||Checkin.action(a,v)||Guide.action(a,v)||AutoPlay.action(a,v)||ProfileJourney.action(a,v)||Theatre.action(a,v)||LiveLab.action(a,v))return true;
  switch(a){
  case 'quick':unlocked=false;if($('#dialog').open)closeModal();draw();sessionStorage.removeItem('outplay.unlocked');location.replace('about:blank');return true;
  case 'urgentbox':openModal('Contatti','Hai bisogno di aiuto?',emergencyBox());return true;

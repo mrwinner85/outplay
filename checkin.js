@@ -3,10 +3,10 @@
 // tap, an optional reflection to write, nothing required.
 const Checkin=(()=>{
  const FEEL_IN=['Curiosità','Calma','Noia','Tensione','Euforia','Tristezza','Rabbia','Solitudine','Stanchezza','Voglia di recuperare'];
- const FEEL_OUT=['Sollievo','Calma','Delusione','Rabbia','Voglia di rifarmi','Euforia','Indifferenza','Stanchezza','Più consapevole'];
+ const FEEL_OUT=['Sollievo','Calma','Delusione','Rabbia','Voglia di rifarmi','Euforia','Indifferenza','Più consapevole'];
  const URGE=['Nessuna','Poca','Media','Tanta','Fortissima'];
  const WHY=['Voglio capire come funziona','Ho voglia di giocare e preferisco farlo qui','Mi annoio','Ho perso soldi veri di recente','Voglio mettermi alla prova'];
- const NOTICED=['Ho alzato la puntata dopo una perdita','Le quasi vincite mi spingevano a continuare','Ho perso la cognizione del tempo','Alcune “vincite” erano perdite','Ho visto quanto trattiene il banco','Volevo recuperare','Nulla in particolare'];
+ const NOTICED=['Ho rincorso le perdite','I “quasi” mi tenevano lì','Il tempo è volato','Certe vincite erano perdite','Il banco vince sempre','Niente di particolare'];
  const chips=(group,list,multi,sel=[])=>'<div class="ck-chips" data-group="'+group+'"'+(multi?' data-multi="1"':'')+'>'+list.map((t,i)=>'<button type="button" class="ck-chip" data-act="ck:'+group+'.'+i+'" aria-pressed="'+sel.includes(t)+'">'+esc(t)+'</button>').join('')+'</div>';
  const urge=(group,sel)=>'<div class="ck-scale" data-group="'+group+'">'+URGE.map((t,i)=>'<button type="button" class="ck-dot" data-act="ck:'+group+'.'+i+'" aria-pressed="'+(sel===t)+'"><i style="--n:'+i+'"></i><span>'+t+'</span></button>').join('')+'</div>';
  const lists={fin:FEEL_IN,fout:FEEL_OUT,uin:URGE,uout:URGE,why:WHY,noted:NOTICED};
@@ -39,14 +39,15 @@ const Checkin=(()=>{
   save();closeModal();draw();
   if(typeof Guide!=='undefined')Guide.maybeIntro(ls.game);
  }
- function exit(t){
-  const c=s.labSession?.checkin||{};queueMicrotask(()=>document.getElementById('dialog')?.classList.add('ck-dialog'));
-  const before=c.feel?.length||c.urge?'<div class="ck-before"><small>All’ingresso</small><span>'+esc([c.feel?.join(', '),c.urge&&'voglia di giocare: '+c.urge.toLowerCase()].filter(Boolean).join(' · '))+'</span></div>':'';
-  return '<div class="ck-exit">'+before+
-   '<h4 class="ck-q">Come esci dal tavolo? <small>anche più di una</small></h4>'+chips('fout',FEEL_OUT,true)+
-   '<h4 class="ck-q">Quanta voglia di giocare senti adesso?</h4>'+urge('uout')+
-   '<h4 class="ck-q">Cosa hai notato? <small>anche più di una</small></h4>'+chips('noted',NOTICED,true)+
-   reflection('Un pensiero da ricordare la prossima volta che avrai voglia di giocare.')+
+ function exit(t,replay){
+  const c=s.labSession?.checkin||{};queueMicrotask(()=>document.getElementById('dialog')?.classList.add('ck-dialog','ck-out'));
+  const before=[c.feel?.join(', '),c.urge&&'voglia '+c.urge.toLowerCase()].filter(Boolean).join(' · ');
+  const cell=(l,v,cls='')=>'<div class="'+cls+'"><small>'+l+'</small><b>'+v+'</b></div>';
+  return '<div class="ck-exit"><div class="ck-sum">'+cell('Tempo',t.minutes+' min')+cell('Giocate',sessionRows().length)+cell('Puntato',money(t.stake))+cell('Risultato',signed(t.net),t.net<0?'neg':t.net>0?'pos':'')+'</div>'+
+   '<h4 class="ck-q">Come esci? '+(before?'<small>all’ingresso: '+esc(before)+'</small>':'')+'</h4>'+chips('fout',FEEL_OUT,true)+
+   '<h4 class="ck-q">Voglia di giocare adesso</h4>'+urge('uout')+
+   '<h4 class="ck-q">Cosa hai notato?</h4>'+chips('noted',NOTICED,true)+
+   '<div class="ck-extra">'+reflection('Un pensiero da ricordare la prossima volta che avrai voglia di giocare.')+(replay?'<details class="ck-more ck-replay"><summary>Rivedi le giocate una per una</summary>'+replay+'</details>':'')+'</div>'+
    '<div class="buttons">'+btn('Salva nel diario ed esci','ck-out')+btn('Esci senza salvare','ck-out-skip','ghost')+'</div></div>';
  }
  function saveExit(skip){
@@ -67,6 +68,6 @@ const Checkin=(()=>{
   return false;
  }
  const dlg=document.getElementById('dialog');
- if(dlg)dlg.addEventListener('close',()=>{dlg.classList.remove('ck-dialog');if(s.labSession?.checkin==='open'){s.labSession.checkin={skipped:true};save();if(typeof Guide!=='undefined')setTimeout(()=>Guide.maybeIntro(s.labSession?.game),50)}});
+ if(dlg)dlg.addEventListener('close',()=>{dlg.classList.remove('ck-dialog','ck-out');if(s.labSession?.checkin==='open'){s.labSession.checkin={skipped:true};save();if(typeof Guide!=='undefined')setTimeout(()=>Guide.maybeIntro(s.labSession?.game),50)}});
  return {needsEntry,entry,exit,action};
 })();

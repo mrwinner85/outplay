@@ -27,7 +27,7 @@ const LoungeGames=(()=>{
   const sides=k==='baccarat'?'<div class="lounge-sides" role="group" aria-label="Lato della puntata">'+Object.entries(sideNames).map(([id,name])=>choice('side:'+id,name,side===id,inMotion)).join('')+'</div>':'';
   const following=k==='blackjack'&&behindSeat();
   const call=k==='slot'?'Gira i rulli':following?'Punta dietro '+Tables.seatNames[following]:'Distribuisci';
-  return sides+'<div class="lounge-bar">'+ordinaryStake(k)+'<button class="primary" type="button" data-act="wager" '+(inMotion?'disabled':'')+'>'+call+'</button></div>';
+  return sides+'<div class="lounge-bar">'+ordinaryStake(k)+'<button class="primary" type="button" data-act="wager" '+(inMotion||AutoPlay.on(k)?'disabled':'')+'>'+call+'</button>'+(k==='baccarat'?AutoPlay.button(k,inMotion):'')+'</div>';
  }
  function extraControls(k,h,last){
   if(h){

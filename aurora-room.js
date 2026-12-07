@@ -88,20 +88,20 @@ const AuroraRoom=(()=>{
   '<footer class="ar-controls"><div class="ar-wallet"><small>Saldo</small><strong>'+chips(Math.max(0,currentBal))+'</strong>'+(ray()?'<span>'+money(Math.max(0,currentBal))+'</span>':'')+'</div>'+
   '<div class="ar-bet"><button aria-label="Riduci puntata" type="button" data-act="ar-unit:minus" '+(locked?'disabled':'')+'>−</button><button type="button" class="ar-value" data-act="ar-custom" '+(locked?'disabled':'')+'><small>Puntata ⚙</small><b>'+chips(unit)+'</b>'+(ray()?'<span>'+money(unit)+'</span>':'')+'</button><button aria-label="Aumenta puntata" type="button" data-act="ar-unit:plus" '+(locked?'disabled':'')+'>+</button></div>'+
   '<button type="button" data-act="'+(canRefill&&!inMotion&&!auto?'refill':auto?'ar-stop':!ready?'ar-lower':'ar-spin')+'" class="ar-spin" '+(inMotion&&!auto?'disabled':'')+' aria-label="'+(auto?'Ferma autoplay':canRefill?'Ricarica virtuale':!ready?'Riduci la posta al saldo disponibile':free?'Gioca il giro gratis':'Gira i rulli')+'">'+styleIcon(auto?'stop':'spin')+'<span>'+(auto?'STOP':canRefill?'RICARICA':!ready?'RIDUCI':free?'FREE':'GIRA')+'</span></button>'+
-  '<div class="ar-functions"><button data-act="ar-auto" type="button" aria-label="'+(auto?'Ferma autoplay':ray()?'Autoplay disponibile in Sala':'Autoplay')+'" '+pressed(!!auto)+' '+((inMotion||free||!ready||ray())&&!auto?'disabled':'')+'>'+styleIcon('auto')+'<span>'+(auto?'Stop · '+(auto.remaining===Infinity?'∞':auto.remaining):'Autoplay')+'</span></button><button data-act="ar-turbo" type="button" aria-label="Turbo" '+pressed(!!s.auroraTurbo)+' '+(inMotion?'disabled':'')+'>'+styleIcon('turbo')+'<span>Turbo</span></button></div>'+
+  '<div class="ar-functions"><button data-act="ar-auto" type="button" aria-label="'+(auto?'Ferma autoplay':'Autoplay')+'" '+pressed(!!auto)+' '+((inMotion||free||!ready)&&!auto?'disabled':'')+'>'+styleIcon('auto')+'<span>'+(auto?'Stop · '+(auto.remaining===Infinity?'∞':auto.remaining):'Autoplay')+'</span></button><button data-act="ar-turbo" type="button" aria-label="Turbo" '+pressed(!!s.auroraTurbo)+' '+(inMotion?'disabled':'')+'>'+styleIcon('turbo')+'<span>Turbo</span></button></div>'+
   '<div class="ar-tools"><button type="button" data-act="ar-mixer" aria-label="Audio della sala">'+styleIcon('audio')+'<span>Audio</span></button><button type="button" data-act="rules:video" aria-label="Regole e pagamenti">'+styleIcon('table')+'<span>Pagamenti</span></button></div></footer></section>';
  }
  function active(){return page==='video'&&s.adult&&!document.hidden&&!lockRequired(page)&&!document.querySelector('#dialog')?.open}
  function stop(){clearTimeout(autoTimer);autoTimer=0;auto=null;sequence++}
  function leave(){stop();RoomSound.stopAuroraMusic?.();clearInterval(musicTimer);musicTimer=0;cancelAnimationFrame(frame);lastBoard=null;motion=null;lastCue=null}
- function batchValid(id){return !!auto&&auto.id===id&&s.labSession?.id===auto.session&&active()&&!ray()}
+ function batchValid(id){return !!auto&&auto.id===id&&s.labSession?.id===auto.session&&active()}
  function queueAuto(){
   if(!auto)return;
   if(!batchValid(auto.id)||auto.remaining<=0){stop();return}
   const id=auto.id;
   autoTimer=setTimeout(()=>{
    if(!batchValid(id)||inMotion){stop();draw();return}
-   const l=ledger();if(l.bonus||balance(l)<auto.unit){stop();draw();return}
+   const l=ledger();if(!l.bonus&&balance(l)<auto.unit){stop();draw();return}
    void extraTransaction('start',{stake:String(auto.unit/100),auroraBatch:id});
   },Math.max(s.auroraTurbo?420:790,lastCue?lastCue.hold-(performance.now()-lastCue.start):0));
  }
@@ -124,7 +124,7 @@ const AuroraRoom=(()=>{
   if(page!=='video'||!row||row.session!==s.labSession?.id){lastCue=null;stop();return}
   const large=winTitle(row)!=='Vincita';
   lastCue=row.returned>0?{row:row.id,start:performance.now(),hold:large?2400:s.auroraTurbo?1050:1700,count:reduce()?0:s.auroraTurbo?480:large?1250:840}:null;
-  if(auto&&(auto.remaining<=0||row.jackpot||row.freeNext||ledger().bonus||ray()||!active()||balance(ledger())<auto.unit))stop();
+  if(auto&&(auto.remaining<=0||row.jackpot||!active()||balance(ledger())<auto.unit))stop();
  }
  function countValue(target,age,duration){
   const fraction=duration?Math.min(1,Math.max(0,age/duration)):1;
@@ -201,9 +201,8 @@ const AuroraRoom=(()=>{
   if(a==='ar-spin'){if(!auto&&active())void extraTransaction('start',{stake:String(selected()/100)});return true}
   if(a==='ar-lower'){const unit=balance(ledger());if(unit>0){s.auroraUnit=unit;save();draw()}return true}
   if(a==='ar-turbo'){s.auroraTurbo=!s.auroraTurbo;save();draw();return true}
-  if(a==='ar-auto'&&active()&&!ray()&&!ledger().bonus){openModal('Aurora','Autoplay','<p>Scegli quanti giri avviare sulla puntata attuale. Puoi interrompere la sequenza in qualsiasi momento.</p><div class="ar-batch">'+[10,25,50,100,'inf'].map(n=>btn(n==='inf'?'Senza limite':n+' giri','ar-start:'+n,'ghost')).join('')+'</div>');return true}
-  if(a==='ar-auto'&&ray()){notify('Puoi avviare Autoplay nella vista Sala.');return true}
-  if(a==='ar-start'&&(v==='inf'||[10,25,50,100].includes(+v))&&!ray()&&!ledger().bonus){closeModal();if(!active())return true;
+  if(a==='ar-auto'&&active()&&!ledger().bonus){openModal('Aurora','Autoplay','<p>Scegli quanti giri avviare sulla puntata attuale. Puoi interrompere la sequenza in qualsiasi momento.</p><div class="ar-batch">'+[10,25,50,100,'inf'].map(n=>btn(n==='inf'?'Senza limite':n+' giri','ar-start:'+n,'ghost')).join('')+'</div>');return true}
+    if(a==='ar-start'&&(v==='inf'||[10,25,50,100].includes(+v))&&!ledger().bonus){closeModal();if(!active())return true;
    stop();auto={id:++sequence,remaining:v==='inf'?Infinity:+v,unit:selected(),session:s.labSession.id};const id=auto.id;void extraTransaction('start',{stake:String(auto.unit/100),auroraBatch:id});return true}
   if(ledger().bonus||auto)return true;
   if(a==='ar-custom'){BetPanel.open('video');return true}

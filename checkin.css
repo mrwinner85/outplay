@@ -15,3 +15,19 @@ dialog.ck-dialog{width:min(620px,calc(100% - 24px))}
 .ck-more textarea{margin-top:10px;min-height:80px}
 .ck-before{margin:14px 0 4px;padding:10px 13px;border-radius:9px;background:#241d19;font-size:.88rem}
 .ck-before small{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#ffb48f}
+dialog.ck-dialog{width:min(680px,calc(100% - 24px))}
+dialog.ck-dialog #modal{padding:20px 24px}
+dialog.ck-dialog h2{font-size:1.5rem}
+dialog.ck-dialog .modalhead{margin-bottom:8px}
+.ck-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.ck-sum div{padding:9px 10px;border-radius:10px;background:#241d19;text-align:center}
+.ck-sum small{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sub)}
+.ck-sum b{font-size:1.05rem}.ck-sum .neg b{color:#ff8a5c}.ck-sum .pos b{color:#7fd6a0}
+.ck-out .ck-q{margin:13px 0 7px}
+.ck-out .ck-scale .ck-dot{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 4px}
+.ck-extra{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+.ck-extra details[open]{grid-column:1/-1}
+.ck-out .ck-more{margin-top:12px;padding-top:10px}
+.ck-out .buttons{margin-top:12px}
+.ck-replay>*:not(summary){margin-top:10px}
+@media(max-width:560px){.ck-sum{grid-template-columns:repeat(2,1fr)}.ck-extra{grid-template-columns:1fr}.ck-scale .ck-dot span{font-size:.7rem}}

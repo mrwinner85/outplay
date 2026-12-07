@@ -77,6 +77,7 @@ function finishSession(dest){
  }
  Theatre.beforeExit();leavingTo=dest;
  const t=sessionStats();
+ if(typeof Checkin!=='undefined'){openModal('PRIMA DI ANDARE &nbsp;·&nbsp; 20 SECONDI','Com’è andata al tavolo?',Checkin.exit(t,RevealBook.replay(ledger(),s.labSession.id)));return}
  openModal('Debriefing · circa 1 minuto','Cosa porti via dal tavolo?',RevealBook.replay(ledger(),s.labSession.id)+line('Tempo',t.minutes+' min')+line('Totale puntato',money(t.stake))+line('Perdita attesa',t.expected)+line('Costo delle tue scelte',t.choiceCost)+line('Risultato reale',signed(t.net))+(s.labSession.checkin?.feel?.length?'':line('Prima',esc(s.labSession.emotion)))+(typeof Checkin!=='undefined'?Checkin.exit(t):formBox('debrief',field('Cosa provi adesso?','after','','text','required maxlength="120"')+area('Quale segnale hai riconosciuto?','trigger','',true),'Salva nel diario ed esci')));
 }
 function acceleration(){const last=sessionRows().at(-1);if(!last&&!(page==='roulette'&&ticket.length)){notify('Componi la puntata sul tappeto o completa una prima giocata.');return}

@@ -170,7 +170,7 @@ const ProRoulette=(()=>{
    EvoRoulette.track(open)+EvoRoulette.stats(rows)+
    '<div class="ev-tablewrap">'+EvoRoulette.timer(open)+'<div class="ev-persp">'+EvoRoulette.board({open,win:win?win.outcome:null,bolts})+'</div></div>'+
    '<div class="ev-dock"><div class="ev-wallet"><span>Saldo<b>'+chipText(free)+'</b></span><button type="button" data-act="pr-panel:bets">Puntata totale<b>'+chipText(total)+'</b></button></div>'+
-    '<div class="ev-tray">'+control('Annulla','pr-undo','undo',!open||(!ticket.length&&!undoStack.length))+chips()+'<button type="button" class="pr-tool" data-act="double-slip" aria-label="Raddoppia"'+disabled(!open||(!ticket.length&&!last.length))+'><b>×2</b><span>Raddoppia</span></button>'+control('Ripeti','repeat','repeat',!open||!!ticket.length||!last.length)+'</div>'+
+    '<div class="ev-tray">'+control('Annulla','pr-undo','undo',!open||(!ticket.length&&!undoStack.length))+chips()+'<button type="button" class="pr-tool" data-act="double-slip" aria-label="Raddoppia"'+disabled(!open||(!ticket.length&&!last.length))+'><b>×2</b><span>Raddoppia</span></button>'+control('Ripeti','repeat','repeat',!open||!!ticket.length||!last.length)+AutoPlay.button('roulette',!open||(!ticket.length&&!last.length))+'</div>'+
     '<nav class="ev-mobile-tools" aria-label="Pannelli del tavolo">'+control('Circuito','pr-panel:track','track')+control('Statistiche','pr-panel:stats','stats')+'</nav></div>'+
    EvoRoulette.history(rows)+drawer(l)+'</section>';
  }
@@ -181,7 +181,7 @@ const ProRoulette=(()=>{
  function remember(){if(page==='roulette'){undoStack.push({slip:ticket.slice(),phase:ticketPhase});if(undoStack.length>100)undoStack.shift()}}
  function begin(row,prior,ms){
   if(page!=='roulette')return;
-  closing=false;undoStack=[];deadline=0;paidMotion=row;receipt=null;spinStart=Date.now();spinLength=ms;
+  AutoPlay.spent('roulette');closing=false;undoStack=[];deadline=0;paidMotion=row;receipt=null;spinStart=Date.now();spinLength=ms;
   if(typeof RouletteRender!=='undefined')RouletteRender.start(row,prior);
  }
  function finish(row){
@@ -244,6 +244,10 @@ const ProRoulette=(()=>{
   if(spectator&&Date.now()-spinStart>=spinLength){
    recordSpectator(spectator);seenSpectators.push(spectator);if(seenSpectators.length>120)seenSpectators.shift();
    receipt={r:spectator,until:Date.now()+2500};spectator=null;openWindow();draw();return;
+  }
+  if(AutoPlay.on('roulette')&&!moving()&&deadline&&!closing){
+   if(!ticket.length){scaleRoulette(false);if(!ticket.length){AutoPlay.stop();draw();return}}
+   if(deadline-Date.now()>2500){deadline=Date.now()+2500;LiveLab.openWindow(deadline)}
   }
   if(deadline&&Date.now()>=deadline&&!moving()){closeWindow(root);return}
   if(receipt&&Date.now()>receipt.until){receipt=null;root.querySelector('.pr-result')?.remove()}

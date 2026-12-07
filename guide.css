@@ -32,3 +32,12 @@
 .gg-tip-demo{animation:none;box-shadow:none}
 .gg-deep{padding:14px 16px;border-radius:10px;background:#241d19;line-height:1.55;color:var(--ink)}
 @media(max-width:640px){#gg-coach{left:10px;right:10px;bottom:96px;max-width:none}}
+#gg-coach{left:18px;top:150px;bottom:auto}
+.gg-line{display:flex;align-items:center;gap:10px;background:#16110ee8;color:#f5ede2;border:1px solid #4a3a31;border-radius:14px;padding:10px 12px 10px 14px;box-shadow:0 10px 30px #0008;backdrop-filter:blur(8px);animation:gg-linein .5s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes gg-linein{from{opacity:0;transform:translateX(-18px)}}
+.gg-line i{flex:none;width:9px;height:9px;border-radius:50%;background:#ff500b;box-shadow:0 0 10px currentColor;color:#ff500b}
+.gg-line.gg-good i{background:#58c98a;color:#58c98a}.gg-line.gg-calm i{background:#e0bc81;color:#e0bc81}
+.gg-line p{margin:0;font-size:.9rem;line-height:1.38}
+.gg-line button{flex:none;color:#ff9a6b;font-weight:700;font-size:.8rem;padding:4px 6px;border-radius:8px}
+.gg-line button:hover{background:#ffffff14}
+@media(max-width:640px){#gg-coach{left:8px;right:8px;top:64px;bottom:auto}.gg-line p{font-size:.84rem}}
