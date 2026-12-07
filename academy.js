@@ -13,10 +13,10 @@ const chapters=[
 ];
 function academyPage(){const stage=s.chapter||0;return intro('Smonta il gioco','Dieci tappe. Per ciascuna dedica 3–5 minuti alla lettura e alla pratica.')+chapters.map(([title],i)=>'<section class="lesson-row"><span>'+String(i+1).padStart(2,'0')+'</span><div><small>'+(i<stage?'Completata':i===stage?'In corso':'Tappa successiva')+'</small><h2>'+title+'</h2></div><button class="ghost" data-act="lesson:'+i+'" '+(i>stage?'disabled':'')+'>'+(i<stage?'Rileggi':'Apri')+'</button></section>').join('')}
 function lesson(i){if(i>(s.chapter||0)||!chapters[i])return;const c=chapters[i];openModal('Tappa '+(i+1)+' di 10',c[0],'<p>'+c[1]+'</p><div class="detail"><b>Prenditi due minuti</b><p>'+c[2]+'</p></div>'+formBox('lesson','<input type="hidden" name="chapter" value="'+i+'">'+area('La consapevolezza che vuoi portare al tavolo','insight',s.chapterNotes?.[i],true),'Salva la tappa'))}
-const newPages={capitoli:academyPage,mappa:triggerPage,soldi:financePage,famiglia:familyPage};
+const newPages={capitoli:academyPage,mappa:triggerPage,soldi:financePage,famiglia:familyPage,articoli:()=>Articles.page()};
 function installExpansion(){
  Object.assign(gameNames,Object.fromEntries(Object.entries(extraGames).map(([k,v])=>[k,v[0]])));
- for(const [k,title,icon] of [['oggi','Oggi','home'],['capitoli','Smonta il gioco','book'],['mappa','Mappa dei trigger','path'],['soldi','Soldi e debiti','shield'],['famiglia','Familiari','person'],...Object.keys(extraGames).map(k=>[k,gameNames[k],'lab'])])pages[k]=[title,icon];
+ for(const [k,title,icon] of [['oggi','Oggi','home'],['capitoli','Smonta il gioco','book'],['articoli','Articoli','news'],['mappa','Mappa dei trigger','path'],['soldi','Soldi e debiti','shield'],['famiglia','Familiari','person'],...Object.keys(extraGames).map(k=>[k,gameNames[k],'lab'])])pages[k]=[title,icon];
  setInterval(tickSession,1000);setInterval(LiveLab.tick,150);
  window.addEventListener('pagehide',()=>{if(s.labSession&&!s.labSession.suspended){s.labSession.suspended=Date.now();save()}});
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
@@ -28,7 +28,7 @@ async function shareWeek(){
 function extraAction(a,v){
  if(lockRequired(page)&&!['pinunlock','quick','urgentbox','close','impulse'].includes(a))return true;
  if(lockRequired(page)&&a==='impulse'){openModal('Aiuto gratuito','Prenditi un momento',emergencyBox()+'<p>Appoggia il telefono e scegli una persona da chiamare.</p>');return true}
- if(Onboard.action(a,v)||BetPanel.action(a,v)||Checkin.action(a,v)||Guide.action(a,v)||AutoPlay.action(a,v)||ProfileJourney.action(a,v)||Theatre.action(a,v)||LiveLab.action(a,v))return true;
+ if(Articles.action(a,v)||Onboard.action(a,v)||BetPanel.action(a,v)||Checkin.action(a,v)||Guide.action(a,v)||AutoPlay.action(a,v)||ProfileJourney.action(a,v)||Theatre.action(a,v)||LiveLab.action(a,v))return true;
  switch(a){
  case 'quick':unlocked=false;if($('#dialog').open)closeModal();draw();sessionStorage.removeItem('outplay.unlocked');location.replace('about:blank');return true;
  case 'urgentbox':openModal('Contatti','Hai bisogno di aiuto?',emergencyBox());return true;
