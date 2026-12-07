@@ -1,0 +1,60 @@
+/* A strip is one window high. Each extra three symbols travel one full window. */
+.ar-in-motion .ar-strip{
+ animation:ar-running-strip var(--ar-duration) linear var(--ar-elapsed) both;
+ will-change:transform,filter
+}
+.ar-in-motion .ar-cell img{filter:none}
+@keyframes ar-running-strip{
+ 0%{transform:translate3d(0,0,0);filter:blur(0);animation-timing-function:cubic-bezier(.33,.04,.66,.76)}
+ 12%{transform:translate3d(0,-48%,0);filter:blur(2.8px);animation-timing-function:linear}
+ 78%{transform:translate3d(0,var(--ar-fast),0);filter:blur(2.8px);animation-timing-function:cubic-bezier(.13,.52,.36,1)}
+ 93%{transform:translate3d(0,calc(var(--ar-distance) - 3%),0);filter:blur(.1px);animation-timing-function:ease-out}
+ 97%{transform:translate3d(0,calc(var(--ar-distance) + 1.15%),0);filter:blur(0);animation-timing-function:ease-in-out}
+ 100%{transform:translate3d(0,var(--ar-distance),0);filter:blur(0)}
+}
+.ar-expect:after{
+ animation:ar-expect-light .8s ease-out var(--ar-expect-delay) both
+}
+@keyframes ar-expect-light{
+ 0%{box-shadow:none}
+ 48%,100%{box-shadow:inset 0 0 0 2px #ffe6a4,inset 0 0 23px #ffbc5780}
+}
+.ar-win-plaquette{
+ position:absolute;z-index:5;inset:9% 0;display:grid;place-items:center;
+ pointer-events:none;isolation:isolate;text-align:center;color:#fff0bc;
+ animation:ar-award-show var(--ar-award-ms) linear var(--ar-award-age) both
+}
+.ar-win-halo{
+ position:absolute;width:85%;height:85%;max-width:660px;inset:0;margin:auto;
+ background:radial-gradient(ellipse,#171008f2 0%,#25170ee8 28%,#24150daa 45%,transparent 72%);z-index:-1
+}
+.ar-win-content{
+ position:relative;min-width:44%;padding:clamp(4px,.9cqh,12px) 4%;display:grid;justify-items:center;line-height:1;
+ text-shadow:0 2px 1px #401a08,0 3px 10px #0c0805;
+ animation:ar-award-arrive .36s cubic-bezier(.17,.77,.36,1.18) var(--ar-award-age) both
+}
+.ar-win-content:before,.ar-win-content:after{
+ position:absolute;content:"";left:4%;right:4%;height:2px;top:0;
+ background:linear-gradient(90deg,transparent,#c58a39 19%,#fff1ac 50%,#c58a39 81%,transparent);
+ box-shadow:0 4px 13px #bc781b4d
+}
+.ar-win-content:after{top:auto;bottom:0}
+.ar-win-content span{color:#fff5ca;font:700 clamp(16px,4.2cqh,34px)/1.12 Georgia,serif;letter-spacing:.09em;text-transform:uppercase}
+.ar-win-content strong{display:block;color:#ffe69d;font:700 clamp(35px,min(10cqh,13cqw),95px)/1.05 Georgia,serif;letter-spacing:-.045em;font-variant-numeric:lining-nums tabular-nums;filter:drop-shadow(0 2px 1px #774211)}
+.ar-win-content small{color:#fff1c9;font:bold clamp(10px,1.7cqh,15px)/1.2 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.ar-win-grand .ar-win-halo{background:radial-gradient(ellipse,#512f0df5 2%,#3a2010dd 35%,#8a571566 53%,transparent 72%)}
+.ar-rays.ar-loss .ar-win-content span,.ar-rays.ar-loss .ar-win-content strong{color:#ffb09d}
+.ar-rays.ar-loss .ar-win-content:before,.ar-rays.ar-loss .ar-win-content:after{background:linear-gradient(90deg,transparent,#ffb3a0 50%,transparent)}
+.ar-room .ar-free[hidden]{display:none}
+.ar-room.ar-celebrate .ar-paid img{animation:ar-paid-jewel .64s ease-in-out 3}
+@keyframes ar-paid-jewel{
+ 0%,100%{transform:scale(1);filter:drop-shadow(0 2px 3px #021018)}
+ 45%{transform:scale(1.13) rotate(-3deg);filter:drop-shadow(0 0 6px #ffe096) brightness(1.18)}
+ 72%{transform:scale(1.04) rotate(2deg)}
+}
+@keyframes ar-award-arrive{from{transform:scale(.85) translateY(4px)}to{transform:scale(1) translateY(0)}}
+@keyframes ar-award-show{0%{opacity:0}10%,86%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .ar-room .ar-win-plaquette,.ar-room .ar-win-content{animation:none!important;opacity:1}
+ .ar-room .ar-in-motion .ar-strip{animation:none!important;transform:translateY(var(--ar-distance))}
+}

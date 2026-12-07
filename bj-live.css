@@ -1,0 +1,132 @@
+/* Live blackjack: dealer camera, seven-seat felt, cards dealt from the shoe */
+.bj-room{--bj-gold:#e8c473;--bj-felt:#0f4a3c;position:relative;display:block;height:100%;min-height:560px;overflow:hidden;background:#050806;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;container-type:inline-size;container-name:bjroom}
+.bj-stage{position:absolute;inset:0 0 auto 0;height:74%;overflow:hidden}
+.bj-stage img{width:100%;height:100%;object-fit:cover;object-position:50% 34%;display:block}
+.bj-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 46%,rgba(4,20,15,.0) 52%)}
+.bj-room .ev-head{position:absolute;z-index:6;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.bj-room .ev-title h2{margin:2px 0 0;font:600 1.45rem/1.1 Georgia,"Times New Roman",serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.bj-room .ev-title h2 em{color:var(--bj-gold)}
+.bj-room .ev-title small{display:block;margin-top:3px;font-size:.72rem;color:#d9d2c2}
+.bj-room .ev-live{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:4px;background:#c8102e;font:800 .62rem/1.4 system-ui;letter-spacing:.08em}
+.bj-room .ev-live i{width:6px;height:6px;border-radius:50%;background:#fff;animation:bj-blink 1.6s infinite}
+@keyframes bj-blink{50%{opacity:.25}}
+.bj-room .ev-pill{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(10,12,14,.6);border:1px solid rgba(255,255,255,.16);font:600 .72rem/1 system-ui}
+.bj-caption{position:absolute;z-index:6;top:16%;left:50%;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:999px;background:rgba(10,12,14,.66);font-size:.82rem;white-space:nowrap}
+.bj-caption::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:var(--bj-gold);vertical-align:middle}
+
+/* the felt continues the table in the picture and holds the seats */
+.bj-felt{position:absolute;z-index:3;left:0;right:0;bottom:0;height:52%;background:radial-gradient(120% 95% at 50% 0%,rgba(16,82,64,.0) 0%,rgba(14,74,58,.86) 26%,#0b3a2e 68%,#06241c 100%)}
+.bj-felt::before{content:"";position:absolute;left:-10%;right:-10%;top:7%;height:150%;border-radius:50%;border-top:2px solid rgba(232,196,115,.55);pointer-events:none}
+.bj-print{position:absolute;left:12%;right:12%;width:76%;top:20%;height:44%;overflow:visible;pointer-events:none}
+.bj-print text{fill:rgba(232,196,115,.78);font:700 25px/1 Georgia,serif;letter-spacing:6px}
+.bj-print .bj-print-small{fill:rgba(255,255,255,.5);font:600 13px/1 system-ui;letter-spacing:3px}
+.bj-shoe,.bj-discard{display:none}
+.bj-dealer{position:absolute;left:50%;top:2%;transform:translateX(-50%);z-index:2}
+
+/* cards */
+.bj-cards{position:relative;display:flex;justify-content:center;min-height:calc(var(--cw) * 1.4)}
+.bj-room{--cw:clamp(40px,4.4cqw,64px)}
+.bjc{position:relative;width:var(--cw);height:calc(var(--cw) * 1.4);margin-left:calc(var(--cw) * -.42);border-radius:calc(var(--cw) * .09);background:#fbfaf6;color:#15171a;box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.12);display:block;flex:none;transform-origin:50% 50%}
+.bjc:first-child{margin-left:0}
+.bjc b{position:absolute;left:8%;top:5%;font:800 calc(var(--cw) * .3)/1 system-ui;display:grid;justify-items:center}
+.bjc b i{font-style:normal;font-size:.8em;margin-top:1px}
+.bjc em{position:absolute;right:9%;bottom:6%;font-style:normal;font-size:calc(var(--cw) * .52);line-height:1}
+.bjc-red{color:#c3192d}
+.bjc-back{background:repeating-linear-gradient(45deg,#7a1420 0 4px,#8f1c2a 4px 8px);box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 0 0 3px #f3efe4}
+.bjc.bj-deal{animation:bj-in .46s cubic-bezier(.2,.75,.25,1) both}
+@keyframes bj-in{from{transform:translate(var(--fx,30cqw),var(--fy,-20cqw)) rotate(-28deg) scale(.55);opacity:0}30%{opacity:1}}
+.bjc.bj-flip{animation:bj-turn .52s ease-in-out both}
+.bjc.bj-flip::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,#7a1420 0 4px,#8f1c2a 4px 8px);box-shadow:inset 0 0 0 3px #f3efe4;animation:bj-back .52s steps(1,end) both}
+@keyframes bj-turn{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes bj-back{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+.bj-score{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);min-width:30px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.25);font:800 .78rem/1.1 system-ui;text-align:center;white-space:nowrap}
+.bj-score.bj-natural,.bj-score.bj-win{background:#1d7a45}.bj-score.bj-bust,.bj-score.bj-lose{background:#8b1d25}.bj-score.bj-push{background:#6b5a26}
+.bj-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);padding:4px 10px;border-radius:6px;font:900 .72rem/1 system-ui;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5);animation:bj-pop .4s both;animation-delay:inherit}
+.bj-badge.bj-natural{background:linear-gradient(#f5d27a,#c99b39);color:#2b1a00}.bj-badge.bj-win{background:#1f9a55}.bj-badge.bj-push{background:#7b6a33}.bj-badge.bj-lose,.bj-badge.bj-bust{background:#a3212c}
+@keyframes bj-pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
+.bj-room[data-phase=reveal] .bj-badge{animation:bj-pop .4s both;animation-delay:var(--bj-reveal,2.2s)}
+.bj-stale{opacity:.45;filter:saturate(.6)}
+.bj-dealer .bj-cards{--cw:clamp(38px,4cqw,58px)}
+
+/* seats on a smile-shaped arc */
+.bj-seats{position:absolute;left:3%;right:3%;bottom:96px;height:62%}
+.bj-seat{--d:calc(var(--i) - 3);position:absolute;left:calc(var(--i) * 14.2857%);width:14.2857%;bottom:calc(var(--d) * var(--d) * 4.2%);display:grid;justify-items:center;align-content:end;gap:6px;padding:0;border:0;background:none;color:#fff;font:inherit;--fx:calc((82 - 13.43 * (var(--i) + .5)) * 1cqw);--fy:-30cqw}
+.bj-dealer{--fx:30cqw;--fy:-6cqw}
+.bj-spot{position:relative;width:clamp(38px,4.6cqw,60px);height:clamp(38px,4.6cqw,60px);border-radius:50%;border:2px solid rgba(232,196,115,.6);background:rgba(0,0,0,.12);display:grid;place-items:center}
+.bj-mine .bj-spot{border-color:#ffe08a;box-shadow:0 0 0 3px rgba(255,224,138,.18),0 0 18px rgba(255,224,138,.35)}
+.bj-empty .bj-spot{border-style:dashed;border-color:rgba(255,255,255,.22)}
+.bj-name{font:600 .7rem/1.2 system-ui;color:#e9e2cf;text-shadow:0 1px 3px #000;text-align:center;white-space:nowrap}
+.bj-name small{display:block;color:#ffe08a;font-size:.62rem}
+.bj-empty .bj-name,.bj-me-away .bj-name{color:rgba(255,255,255,.45)}
+button.bj-seat{cursor:pointer}
+button.bj-seat:hover .bj-spot,button.bj-seat:focus-visible .bj-spot{border-color:#fff;box-shadow:0 0 16px rgba(255,255,255,.35)}
+.bj-stack{display:flex;gap:2px}
+.bj-chip{display:grid;place-items:center;width:clamp(26px,3cqw,38px);height:clamp(26px,3cqw,38px);border-radius:50%;background:radial-gradient(circle,#fff 0 38%,transparent 39%),conic-gradient(#b3262f 0 12.5%,#fff 0 25%,#b3262f 0 37.5%,#fff 0 50%,#b3262f 0 62.5%,#fff 0 75%,#b3262f 0 87.5%,#fff 0);color:#1a1a1a;font:800 .62rem/1 system-ui;font-style:normal;box-shadow:0 2px 5px rgba(0,0,0,.6)}
+.bj-chip-behind{background:radial-gradient(circle,#fff 0 38%,transparent 39%),conic-gradient(#1f5fae 0 12.5%,#fff 0 25%,#1f5fae 0 37.5%,#fff 0 50%,#1f5fae 0 62.5%,#fff 0 75%,#1f5fae 0 87.5%,#fff 0)}
+.bj-seat .bj-cards{min-height:calc(var(--cw) * 1.4 + 22px);align-items:flex-end}
+.bj-mine .bj-cards{--cw:clamp(46px,5.2cqw,74px)}
+
+/* dock */
+.bj-dock{position:absolute;z-index:7;left:0;right:0;bottom:0;height:88px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 18px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75) 40%)}
+.bj-dock .ev-wallet{display:flex;gap:20px}
+.bj-dock .ev-wallet span{display:grid;font:700 .62rem/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#cfc7b4}
+.bj-dock .ev-wallet b{font:800 1.1rem/1.2 system-ui;color:#fff;letter-spacing:0}
+.bj-betbar{display:flex;align-items:center;gap:14px}
+.bj-chips{display:flex;gap:7px}
+.bj-chips .pr-chip{width:44px;height:44px}
+.bj-chips .pr-chip[aria-pressed=true]{transform:translateY(-6px);box-shadow:0 0 0 2px #fff,0 0 16px rgba(255,230,160,.8)}
+.bj-room button.bj-deal{display:grid;justify-items:center;min-width:150px;padding:10px 20px;border:0;border-radius:999px;background:linear-gradient(#f3d27e,#c99a3c);color:#271a02;font:800 .9rem/1.1 system-ui;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+.bj-room button.bj-deal small{font-weight:600;font-size:.68rem;opacity:.75}
+.bj-room button.bj-deal:disabled{filter:grayscale(.7);opacity:.5;cursor:default}
+.bj-decide{display:flex;gap:18px;align-items:flex-end}
+.bj-room .bj-act{display:grid;justify-items:center;gap:4px;border:0;background:none;color:#eee;font:700 .68rem/1 system-ui;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.bj-act span{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;font:800 1.7rem/1 system-ui;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 -3px 0 rgba(0,0,0,.25)}
+.bj-act-hit span{background:radial-gradient(circle at 50% 35%,#3fcf74,#16833d)}
+.bj-act-stand span{background:radial-gradient(circle at 50% 35%,#f0545f,#a51a27)}
+.bj-act-double span{background:radial-gradient(circle at 50% 35%,#f6b44b,#c4741a);font-size:1.25rem}
+.bj-act:hover span{filter:brightness(1.12)}
+.bj-room[data-busy] .bj-decide{opacity:.45;pointer-events:none}
+.bj-room .bj-hint{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:8px;background:rgba(8,40,52,.85);border:1px solid rgba(130,220,240,.4);font-size:.75rem;white-space:nowrap}
+/* x-ray: same table, blueprint tint */
+.bj-blueprint .bj-stage{filter:saturate(.35) hue-rotate(160deg) brightness(.8)}
+.bj-blueprint .bj-felt{background-image:linear-gradient(rgba(130,220,240,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(130,220,240,.07) 1px,transparent 1px),radial-gradient(120% 95% at 50% 0%,rgba(16,82,64,0) 0%,rgba(14,60,70,.86) 26%,#0a2c36 68%,#051a20 100%);background-size:24px 24px,24px 24px,auto}
+
+/* narrow rooms and phones */
+@container bjroom (max-width:820px){
+ .bj-room{--cw:clamp(30px,8cqw,44px)}
+ .bj-stage{height:56%}
+ .bj-felt{height:58%}
+ .bj-print{top:16%}
+ .bj-print text{font-size:30px}.bj-print .bj-print-small{display:none}
+ .bj-seats{bottom:120px;height:56%;left:0;right:0}
+ .bj-seat .bj-name{font-size:.6rem}
+ .bj-empty{visibility:hidden}
+ .bj-mine .bj-cards{--cw:clamp(40px,11cqw,58px)}
+ .bj-dock{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;padding:6px 8px 10px;gap:6px}
+ .bj-dock .ev-wallet{justify-content:center}
+ .bj-betbar{justify-content:center;gap:8px}
+ .bj-chips{gap:3px}.bj-chips .pr-chip{width:36px;height:36px}
+ .bj-room button.bj-deal{min-width:0;padding:9px 14px}
+ .bj-decide{justify-content:center}
+ .bj-act span{width:54px;height:54px}
+ .bj-room .bj-hint{bottom:150px;white-space:normal;width:86%;text-align:center}
+ .bj-caption{top:12%}
+ .bj-room .ev-head{left:10px;right:10px;top:10px}
+}
+@media (prefers-reduced-motion:reduce){.bjc.bj-deal,.bjc.bj-flip,.bjc.bj-flip::after,.bj-badge{animation:none}}
+/* let the dealer's own table show through; the overlay felt only darkens toward the seats */
+.bj-stage{height:100%}
+.bj-stage img{object-position:50% 18%}
+.bj-felt{height:50%;background:linear-gradient(180deg,rgba(8,50,40,0) 0%,rgba(8,50,40,.0) 22%,rgba(9,52,41,.78) 52%,#072a21 82%,#051c16 100%)}
+.bj-felt::before{display:none}
+.bj-print{top:36%;height:40%}
+.bj-dealer{top:-2%}
+.bj-blueprint .bj-felt{background-image:linear-gradient(rgba(130,220,240,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(130,220,240,.07) 1px,transparent 1px),linear-gradient(180deg,rgba(8,40,50,0) 22%,rgba(8,40,52,.8) 52%,#051a20 100%)}
+@container bjroom (max-width:820px){
+ .bj-seat:not(.bj-mine) .bj-cards{--cw:24px;min-height:56px}
+ .bj-seat:not(.bj-mine) .bj-badge{display:none}
+ .bj-seat:not(.bj-mine) .bj-score{font-size:.62rem;padding:2px 5px;min-width:0}
+ .bj-mine .bj-cards{--cw:46px}
+ .bj-seat{bottom:calc(var(--d) * var(--d) * 3%)}
+}
+.bj-room .bj-caption{top:32%}@container bjroom (max-width:820px){.bj-room .bj-caption{top:24%}}
