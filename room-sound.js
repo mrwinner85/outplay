@@ -1,8 +1,8 @@
 'use strict';
 const RoomSound=(()=>{
  const key='radura.suono.v1';
- let prefs={enabled:false,room:43,fx:65};
- try{Object.assign(prefs,JSON.parse(localStorage.getItem(key))||{})}catch{}
+ let prefs={enabled:true,room:43,fx:65,v:2};
+ try{const st=JSON.parse(localStorage.getItem(key))||{};if(st.v!==2)delete st.enabled;Object.assign(prefs,st,{v:2})}catch{}
  let darkRoom=false;let ctx,bus,background,effects,roomSource,roomFile,hiss,epoch=0,stopId=0;
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}};
  const allowed=()=>prefs.enabled&&!document.hidden&&!document.querySelector('#dialog')?.open&&!!document.querySelector('.playpanel');
@@ -76,9 +76,10 @@ const RoomSound=(()=>{
  function controls(){
   return '<section class="room-controls" aria-label="Audio del tavolo"><button class="room-toggle" data-act="roomsound" aria-pressed="'+prefs.enabled+'"><span aria-hidden="true">♫</span> <b data-audio-label>'+ (prefs.enabled?'Audio attivo':'Attiva audio')+'</b></button><details class="mix"><summary>Volume sala e tavolo</summary><div class="mix-sliders">'+[['room','Vociare di sala'],['fx','Effetti del tavolo']].map(([k,l])=>'<label>'+l+'<input type="range" min="0" max="100" step="1" value="'+prefs[k]+'" data-volume="'+k+'"><output>'+prefs[k]+'%</output></label>').join('')+'<small data-room-status>Il suono sfuma durante il resoconto.</small></div></details></section>'
  }
- function update(){const button=document.querySelector('.room-toggle');if(button){button.setAttribute('aria-pressed',String(prefs.enabled));button.querySelector('b').textContent=prefs.enabled?'Audio attivo':'Attiva audio'}}
+ function update(){const button=document.querySelector('.room-toggle');if(button){button.setAttribute('aria-pressed',String(prefs.enabled));button.querySelector('b').textContent=prefs.enabled?'Audio attivo':'Attiva audio'}document.querySelectorAll('.th-sound').forEach(b=>{b.setAttribute('aria-pressed',String(prefs.enabled));b.classList.toggle('is-off',!prefs.enabled);b.title=prefs.enabled?'Audio acceso: tocca per spegnere':'Audio spento: tocca per accendere'})}
+ for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{if(prefs.enabled&&(!ctx||ctx.state!=='running'))void unlock()},true);
  function toggle(){prefs.enabled=!prefs.enabled;save();update();if(prefs.enabled)void unlock();else sync()}
- function reset(){prefs={enabled:false,room:43,fx:65};try{localStorage.removeItem(key)}catch{}sync();update()}
+ function reset(){prefs={enabled:true,room:43,fx:65,v:2};try{localStorage.removeItem(key)}catch{}sync();update()}
  document.addEventListener('input',e=>{const k=e.target.dataset.volume;if(k==='room'||k==='fx'){prefs[k]=+e.target.value;e.target.nextElementSibling.textContent=prefs[k]+'%';save();sync()}});
  document.addEventListener('click',()=>{if(prefs.enabled&&ctx?.state!=='running'&&allowed())void unlock()});
  document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{if(bus)bus.gain.value=0;cancelFx();stopVoices()});
