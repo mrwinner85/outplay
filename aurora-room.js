@@ -34,7 +34,7 @@ const AuroraRoom=(()=>{
   if(!cue||!row.returned)return '';
   const tier=winTitle(row),age=Math.max(0,performance.now()-cue.start);
   const value=countValue(row.returned,age,cue.count);
-  return '<div class="ar-win-plaquette'+(tier!=='Vincita'?' ar-win-grand':'')+'" aria-hidden="true" style="--ar-award-age:'+(-age)+'ms;--ar-award-ms:'+cue.hold+'ms"><div class="ar-win-halo"></div><div class="ar-win-content"><span>'+tier+'</span><strong data-ar-win>'+chips(value)+'</strong><small>fiche</small></div></div>';
+  return '<div class="ar-win-plaquette'+(tier!=='Vincita'?' ar-win-grand':'')+'" aria-hidden="true" style="--ar-award-age:'+(-age)+'ms;--ar-award-ms:'+cue.hold+'ms">'+(tier!=='Vincita'&&typeof SlotFx!=='undefined'?SlotFx.overlay(tier==='Big Win'?'big':tier==='Mega Win'?'mega':'epic',age):'')+'<div class="ar-win-halo"></div><div class="ar-win-content"><span>'+tier+'</span><strong data-ar-win>'+chips(value)+'</strong><small>fiche</small></div></div>';
  }
  function drawReels(row,rolling,cue){
   const grid=row?.grid||sample,runs=row?.runs||[],won=runs.some(n=>n>=2);
@@ -75,7 +75,7 @@ const AuroraRoom=(()=>{
   const canRefill=!free&&balance(l)<=0;
   const pressed=(state)=>'aria-pressed="'+state+'"';
   const cue=!rolling&&lastCue&&out?.id===lastCue.row&&performance.now()-lastCue.start<lastCue.hold?lastCue:null;
-  const freeIntro=free&&!rolling?'<div class="ar-award ar-free"'+(cue&&settledWin?' hidden':'')+'><small>Le lune di Iside</small><strong>Giro gratis</strong><button type="button" data-act="ar-spin">Gioca il giro gratis</button></div>':'';
+  const freeIntro=free&&!rolling?'<div class="ar-award ar-free"'+(cue&&settledWin?' hidden':'')+'>'+(typeof SlotFx!=='undefined'&&!cue?SlotFx.overlay('intro',0):'')+'<small>Le lune di Iside</small><strong>Giro gratis</strong><button type="button" data-act="ar-spin">Gioca il giro gratis</button></div>':'';
   const locked=rolling||auto||free;
   const dark=ray()&&settledWin&&out.returned<out.stake;
   const currentBal=balance(l)-(rolling?motion.row.returned:0);

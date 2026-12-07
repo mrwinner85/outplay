@@ -40,16 +40,16 @@ const SlotLive=(()=>{
   const stops=[1050,1500,tease?3500:1950];
   steps.push({kind:'spin',t0:t,t1:t+stops[2]+320,from:shownO,to:first,stops,tease,moons:m,moonTease});t+=stops[2]+320;shownO=first;
   if(row.respin!=null){
-   steps.push({kind:'banner',t0:t,t1:t+1200,show:first,moons:m,label:'respin'});t+=1200;
+   steps.push({kind:'banner',t0:t,t1:t+1700,show:first,moons:m,label:'respin'});t+=1700;
    steps.push({kind:'spin',t0:t,t1:t+2900,from:shownO,to:row.outcome,stops:[0,0,2600],hold:[1,1,0],tease:true,moons:m});t+=2900;shownO=row.outcome;
   }
   if(row.free){
-   steps.push({kind:'banner',t0:t,t1:t+1800,show:shownO,moons:m,label:'moons'});t+=1800;
-   steps.push({kind:'banner',t0:t,t1:t+2600,show:shownO,label:'intro'});t+=2600;
+   steps.push({kind:'banner',t0:t,t1:t+2300,show:shownO,moons:m,label:'moons'});t+=2300;
+   steps.push({kind:'banner',t0:t,t1:t+3200,show:shownO,label:'intro'});t+=3200;
    row.free.forEach((f,i)=>{
     const fo=f.respin!=null?[f.outcome[0],f.outcome[1],f.respin]:f.outcome,fst=[650,900,fo[0]===fo[1]?1900:1150];
     steps.push({kind:'spin',t0:t,t1:t+fst[2]+250,from:shownO,to:fo,stops:fst,tease:fo[0]===fo[1],free:i});t+=fst[2]+250;shownO=fo;
-    if(f.respin!=null){steps.push({kind:'banner',t0:t,t1:t+800,show:fo,label:'respin',free:i});t+=800;steps.push({kind:'spin',t0:t,t1:t+2100,from:fo,to:f.outcome,stops:[0,0,1850],hold:[1,1,0],tease:true,free:i});t+=2100;shownO=f.outcome}
+    if(f.respin!=null){steps.push({kind:'banner',t0:t,t1:t+1150,show:fo,label:'respin',free:i});t+=1150;steps.push({kind:'spin',t0:t,t1:t+2100,from:fo,to:f.outcome,stops:[0,0,1850],hold:[1,1,0],tease:true,free:i});t+=2100;shownO=f.outcome}
     steps.push({kind:'banner',t0:t,t1:t+(f.returned?1100:450),show:shownO,label:f.returned?'fwin':'',free:i,win:f.returned});t+=f.returned?1100:450;
    });
   }
@@ -75,7 +75,7 @@ const SlotLive=(()=>{
   }).join('');
  }
  function current(plan,now){return plan.steps.find(st=>now<st.t1)||plan.steps.at(-1)}
- let planFor=null,tick=0;
+ let planFor=null,tick=0,lastFx='';
  function planOf(row,prev,spinningNow){
   if(!spinningNow)return null;
   if(!spins.has(row.id))spins.set(row.id,build(row,prev,performance.now()));
@@ -95,7 +95,7 @@ const SlotLive=(()=>{
   const big=win&&last.returned>=last.stake*15;
   const fo=last?finalOutcome(last):null;
   const line=win&&fo[0]===fo[1];
-  let reelsHtml,banner='',hud='';
+  let reelsHtml,banner='',hud='',fx='',shake='';const age=st?now-st.t0:0;
   if(st){
    reelsHtml=st.kind==='spin'?spinning(st,now):still(st.show,st.moons);
    const freeIdx=st.free;
@@ -104,29 +104,31 @@ const SlotLive=(()=>{
     hud='<div class="sl-hud"><span>Giri gratis <b>'+(freeIdx==null?0:freeIdx+1)+'/'+last.free.length+'</b></span><span>Vincite <b>×'+Physics.SLOT.mult+'</b></span><span>Bonus <b>'+ch(done)+'</b></span></div>';
    }
    const note=t=>x?'<em>'+t+'</em>':'';
-   if(st.label==='respin')banner='<div class="sl-feature sl-f-respin" role="status"><small>Respin della</small><b>Luna</b>'+note('Il terzo rullo gira di nuovo, ma il tris resta 1 probabilità su 6. Il respin parte solo in 1 coppia su '+Physics.SLOT.respin+': il resto del tempo la coppia vale '+ch(Math.round(last.stake*.5))+' su '+ch(last.stake)+' puntati.')+'</div>';
+   if(st.label==='respin')banner='<div class="sl-feature sl-f-respin" role="status"><small>La Luna concede un</small><b>Respin</b>'+note('Il terzo rullo gira di nuovo, ma il tris resta 1 probabilità su 6. Il respin parte solo in 1 coppia su '+Physics.SLOT.respin+': il resto del tempo la coppia vale '+ch(Math.round(last.stake*.5))+' su '+ch(last.stake)+' puntati.')+'</div>';
    else if(st.label==='moons')banner='<div class="sl-feature sl-f-moons" role="status"><small>3 Lune</small><b>Bonus!</b>'+note('Tre lune: probabilità 1 su '+Physics.SLOT.moon**3+'. Il valore medio di questo bonus è già dentro il margine del '+pctTxt(Physics.slotRate(last.stake))+': lo stai pagando giro dopo giro.')+'</div>';
    else if(st.label==='intro')banner='<div class="sl-feature sl-f-intro" role="status"><small>Hai vinto</small><b>'+last.free.length+' giri gratis</b><span>Tutte le vincite ×'+Physics.SLOT.mult+'</span>'+note('“Gratis” è una parola di vetrina: questi giri li hai finanziati con le puntate precedenti.')+'</div>';
    else if(st.label==='fwin')banner='<div class="sl-fwin" role="status">+'+ch(st.win)+'</div>';
+   if(!x&&st.kind==='banner'){const kind={respin:'respin',moons:'bonus',intro:'intro',fwin:'fwin'}[st.label];if(kind){fx=SlotFx.overlay(kind,age);if(kind==='respin'||kind==='bonus')shake=' sl-shake'}}
+   if(banner){}
    else if(st.kind==='spin'&&st.moonTease&&now>=st.t0+st.stops[1]&&now<st.t0+st.stops[2])banner='<div class="sl-feature sl-f-tease" role="status"><small>Ancora una luna…</small>'+note('Il terzo rullo rallenta per farti sperare. La terza luna arriva 1 volta su '+Physics.SLOT.moon+': l’attesa più lunga non cambia nulla.')+'</div>';
   }else{
    reelsHtml=last?still(fo,last.free?null:last.moons):still([0,5,4]);
    if(win){
     const disguised=last.returned<last.stake;
-    const bonusTxt=last.free?'Bonus giri gratis':big?'Grande vincita':'Vincita';
-    banner='<div class="sl-win'+(fresh?' sl-win-fresh':'')+(big||last.free?' sl-big':'')+'" role="status"><small>'+bonusTxt+'</small><b data-count="'+last.returned+'">'+ch(fresh?0:last.returned)+'</b>'+(x&&disguised?'<em>Hai puntato '+ch(last.stake)+': il saldo scende di '+ch(last.stake-last.returned)+'</em>':'')+(x&&last.free&&!disguised?'<em>Un bonus raro non cambia la media: su ogni euro puntato la slot trattiene '+pctTxt(Physics.slotRate(last.stake))+', bonus inclusi.</em>':'')+'</div>';
+    const tier=SlotFx.tier(last.returned,last.stake)||(last.free?'big':'');const realTier=SlotFx.tier(last.returned,last.stake);const bonusTxt=realTier?SlotFx.tierName[realTier]:last.free?'Vincita bonus':'Vincita';if(fresh&&!x){fx=SlotFx.overlay(tier||'win');if(tier)shake=' sl-shake'}
+    banner='<div class="sl-win'+(fresh?' sl-win-fresh':'')+(big||last.free?' sl-big sl-tier-'+tier:'')+'" role="status"><small>'+bonusTxt+'</small><b data-count="'+last.returned+'">'+ch(fresh?0:last.returned)+'</b>'+(x&&disguised?'<em>Hai puntato '+ch(last.stake)+': il saldo scende di '+ch(last.stake-last.returned)+'</em>':'')+(x&&last.free&&!disguised?'<em>Un bonus raro non cambia la media: su ogni euro puntato la slot trattiene '+pctTxt(Physics.slotRate(last.stake))+', bonus inclusi.</em>':'')+'</div>';
    }
    if(settled&&last.free)hud='<div class="sl-hud sl-hud-done"><span>Bonus concluso · '+last.free.length+' giri gratis</span><span>Totale <b>'+ch(last.returned-(last.lineReturned||0))+'</b></span></div>';
   }
-  const coins=fresh&&(big||last?.free)?'<div class="sl-coins" aria-hidden="true">'+Array.from({length:28},(_,i)=>'<i style="--x:'+((i*37)%100)+'%;--d:'+(i%7)*90+'ms;--s:'+(0.7+(i%5)*0.12)+'"></i>').join('')+'</div>':'';
+  const coins='';
   const lower=BETS.filter(b=>b<unit).at(-1),higher=BETS.find(b=>b>unit);
   const freeMode=st&&last.free&&(st.free!=null||st.label==='intro');
   const autoBtn=auto?'<button type="button" class="sl-auto sl-auto-on" data-act="sl-auto:0" aria-label="Ferma il gioco automatico"><span>'+(auto===Infinity?'∞':auto)+'</span>Stop</button>':'<button type="button" class="sl-auto" data-act="sl-automenu"'+(spinningNow?' disabled':'')+' aria-label="Gioco automatico"><span>⟳</span>Auto</button>';
-  return '<section class="playpanel sl-room'+(x?' sl-blueprint':'')+(freeMode?' sl-freemode':'')+'" data-sl-room data-state="'+(spinningNow?'spin':'idle')+'" aria-label="Luna d’Oro">'+defs+
-   '<div class="sl-bg" aria-hidden="true"></div>'+
+  return '<section class="playpanel sl-room'+(x?' sl-blueprint':'')+(freeMode?' sl-freemode':'')+shake+'" style="--fx-age:'+(-Math.round(age))+'ms" data-fx="'+(st?.kind==='banner'&&st.label?st.label+':'+Math.round(st.t0):'')+'" data-sl-room data-state="'+(spinningNow?'spin':'idle')+'" aria-label="Luna d’Oro">'+defs+
+   '<div class="sl-bg" aria-hidden="true"></div>'+(freeMode&&!x?SlotFx.night():'')+
    '<div class="sl-cabinet"><div class="sl-logo" aria-hidden="true"><span>Luna</span><b>d’Oro</b></div>'+hud+
     '<div class="sl-window'+(line&&!spinningNow?' sl-line-win'+(fo[1]===fo[2]?' sl-triple':''):'')+'"><div class="sl-reels" role="img" aria-label="'+esc(last?fo.map(n=>Physics.symbols[n]).join(', '):'Rulli in attesa')+'">'+reelsHtml+'</div><span class="sl-payline" aria-hidden="true"></span></div>'+
-    banner+coins+
+    banner+coins+fx+
    '</div>'+
    '<div class="sl-bar"><div class="sl-meter"><small>Credito</small><b>'+ch(avail)+'</b></div>'+
     '<div class="sl-bet"><button type="button" data-act="denom:'+(lower??unit)/100+'" aria-label="Riduci la puntata"'+(spinningNow||auto||lower==null?' disabled':'')+'>−</button><button type="button" class="sl-meter sl-meter-btn" data-act="bp-open:slot" aria-label="Impostazioni della puntata"'+(spinningNow||auto?' disabled':'')+'><small>Puntata ⚙</small><b>'+ch(unit)+'</b></button><button type="button" data-act="denom:'+(higher??unit)/100+'" aria-label="Aumenta la puntata"'+(spinningNow||auto||higher==null?' disabled':'')+'>+</button></div>'+
@@ -136,22 +138,25 @@ const SlotLive=(()=>{
     '<button type="button" class="sl-info" data-act="rules:slot" aria-label="Tabella dei pagamenti">i</button>'+
    '</div></section>';
  }
+ let celebrateUntil=0;
  function countUp(el,to){
-  const t0=performance.now(),dur=to>=2000?1600:900;
+  const t0=performance.now(),dur=el.closest('.sl-big')?3200:to>=2000?1600:900;
   const step=now=>{if(!el.isConnected)return;const k=Math.min(1,(now-t0)/dur);el.textContent=ch(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
  }
  function attach(){
   const room=document.querySelector('[data-sl-room]');if(!room)return;
   clearTimeout(tick);
+  {const k=room.dataset.fx;if(k&&k!==lastFx){lastFx=k;SlotFx.sound({respin:'respin',moons:'bonus',intro:'intro',fwin:'fwin'}[k.split(':')[0]])}}
   if(inMotion&&planFor){const now=performance.now();const next=planFor.steps.map(st=>st.t0).concat(planFor.steps.flatMap(st=>st.moonTease?[st.t0+st.stops[1],st.t0+st.stops[2]]:[])).filter(t=>t>now+5).sort((a,b)=>a-b)[0];if(next&&next<planFor.end)tick=setTimeout(()=>{if(page==='slot'&&inMotion)draw()},next-now+10)}
   const l=ledger(),last=l.rows.filter(r=>r.game==='slot'&&r.date===day()).at(-1);
   if(!inMotion&&last&&!shown.has(last.id)&&last.id===lastSettled){
    shown.add(last.id);const b=room.querySelector('.sl-win-fresh b[data-count]');if(b)countUp(b,Number(b.dataset.count));
+   const tr=SlotFx.tier(last.returned,last.stake)||(last.free?'big':'');if(tr){SlotFx.sound(tr);celebrateUntil=performance.now()+4200}
   }
   const unit=Tables.parseMoney(amountText.slot??String(stakes.slot/100))||0;
   if(auto&&(unit>balance(l)||document.querySelector('#dialog')?.open))auto=0;
-  if(auto&&!inMotion){clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(!auto||inMotion||page!=='slot'||!document.querySelector('[data-sl-room]'))return;auto--;void transact('new').then(()=>{if(!auto)draw()})},900)}
+  if(auto&&!inMotion){clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(!auto||inMotion||page!=='slot'||!document.querySelector('[data-sl-room]'))return;auto--;void transact('new').then(()=>{if(!auto)draw()})},Math.max(900,celebrateUntil-performance.now()))}
  }
  function settledRow(row){lastSettled=row.id}
  function action(a,v){
