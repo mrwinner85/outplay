@@ -99,7 +99,7 @@ const EvoRoulette=(()=>{
  function ensureStage(){
   if(stage)return stage;
   stage=document.createElement('div');stage.className='ev-stage';stage.setAttribute('aria-hidden','true');
-  stage.innerHTML='<img class="ev-still" src="media/studio-live.webp" alt="">'+Object.entries(CLIPS).map(([k,src])=>'<video class="ev-clip" data-clip="'+k+'" muted playsinline preload="auto"'+(k==='idle'?' loop':'')+' poster="media/studio-live.webp"></video>').join('');
+  stage.innerHTML='<img class="ev-still" src="media/studio-live.webp" alt="">'+'<img class="ev-dark" src="media/studio-dark.webp" alt="" loading="lazy"><img class="ev-dark2" src="media/studio-dark2.webp" alt="" loading="lazy">'+Object.entries(CLIPS).map(([k,src])=>'<video class="ev-clip" data-clip="'+k+'" muted playsinline preload="auto"'+(k==='idle'?' loop':'')+' poster="media/studio-live.webp"></video>').join('');
   for(const v of stage.querySelectorAll('video')){
    v.addEventListener('loadeddata',()=>{v.dataset.ok='1';if(v.dataset.clip===clip)show(clip)});
    v.addEventListener('error',()=>{v.dataset.ok='0'});

@@ -19,8 +19,8 @@ const Theatre=(()=>{
   const observed=last?LiveLab.note(last):'Ora vedi quanto vale una fiche, il tempo trascorso e il costo delle tue scelte.';
   const fringe=k==='video'&&last?.fringe?'<p class="th-evidence">'+esc(AuroraRoom.fringeNote(last))+'</p>':'';
   const actual=last?'<div class="th-last '+(loss?'th-loss':'')+'"><small>'+ (loss?'Perdita travestita da vincita':'Ultima giocata')+'</small><strong>'+signed(last.returned-last.stake)+'</strong><span>Posta '+money(last.stake)+' · Accredito '+money(last.returned)+'</span></div>':'';
-  return '<div role="complementary" aria-label="Smontaggio" id="smontaggio" tabindex="-1" class="th-analysis '+(expanded?'th-open':'')+'"><button type="button" data-act="th-panel" class="th-panelhandle" aria-expanded="'+expanded+'"><span>'+icon('scan')+' Controvoce</span><span class="th-quickcontext"><time id="th-compact-clock">'+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</time> · 1 fiche = 1 €</span><small>'+ (expanded?'Riduci':'Dettagli')+ '</small></button>'+LiveLab.paceReadout(stats)+'<p class="th-mobile-note">'+esc(observed)+'</p><div class="th-sheet"><div class="th-sectionhead"><small>Raggi X</small><h2>Dietro il gioco</h2></div><p id="observation">'+esc(observed)+'</p>'+actual+fringe+
-   '<div class="th-readouts">'+line('Una fiche','1,00 €')+line('Ora reale','<time id="lc-clock">'+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</time>')+line('Tempo al tavolo','<span id="th-elapsed">'+stats.minutes+' min</span>')+line('Puntato',money(stats.stake))+line('Perdita attesa nella sessione',stats.expected)+line('Margine con strategia ottimale','<span class="current-edge">'+pct(optimalRate(ref))+'</span>')+line('Costo delle tue scelte',stats.choiceCost)+'</div><p class="th-basis">'+rateBasis(k)+'</p>'+
+  return '<div role="complementary" aria-label="Smontaggio" id="smontaggio" tabindex="-1" class="th-analysis '+(expanded?'th-open':'')+'"><button type="button" data-act="th-panel" class="th-panelhandle" aria-expanded="'+expanded+'"><span>'+icon('scan')+' Controvoce</span><span class="th-quickcontext"><time id="th-compact-clock">'+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</time> · 1 fiche = 1 €</span><small>'+ (expanded?'Riduci':'Dettagli')+ '</small></button>'+LiveLab.paceReadout(stats)+'<p class="th-mobile-note">'+esc(observed)+'</p><div class="th-sheet">'+(typeof Darkside!=='undefined'?Darkside.truth(k,l.rows.filter(r=>r.session===s.labSession.id),stats,optimalRate(ref)):'')+'<div class="th-sectionhead"><small>Raggi X</small><h2>Ultima giocata</h2></div><p id="observation">'+esc(observed)+'</p>'+actual+fringe+'<details class="dk-numbers"><summary>Tutti i numeri della sessione</summary>'+
+   '<div class="th-readouts">'+line('Una fiche','1,00 €')+line('Ora reale','<time id="lc-clock">'+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</time>')+line('Tempo al tavolo','<span id="th-elapsed">'+stats.minutes+' min</span>')+line('Puntato',money(stats.stake))+line('Perdita attesa nella sessione',stats.expected)+line('Margine con strategia ottimale','<span class="current-edge">'+pct(optimalRate(ref))+'</span>')+line('Costo delle tue scelte',stats.choiceCost)+'</div><p class="th-basis">'+rateBasis(k)+'</p></details>'+
    (k==='roulette'?'<details class="th-detail"><summary>Timer e feed completo</summary><p>Il conto alla rovescia accorcia il tempo per decidere. '+esc(last?.signals?.find(x=>x.id==='timer')?.text||'Gli aumenti negli ultimi tre secondi si contano sui tuoi giri a tempo.')+'</p>'+LiveLab.feed(last)+'</details>'+RevealBook.comparison(l,s.labSession.id):'')+
    RevealBook.panel(l,s.labSession.id)+'<div class="th-links">'+(last?btn('Dettaglio della giocata','report:'+last.id,'ghost'):'')+btn('Accelera il tempo','accelerate','ghost')+btn('Replay smontato','lc-replay','ghost')+btn('Trucchi smontati','lc-collection','ghost')+btn('Concludi la sessione','exitgame','ghost')+'</div>'+(s.chapter?'<details><summary>Le tue tappe</summary>'+chapters.slice(0,s.chapter).map(c=>'<p>'+esc(c[3])+'</p>').join('')+'</details>':'')+'</div></div>';
  }
@@ -38,7 +38,7 @@ const Theatre=(()=>{
  function enterPhase(to){
   if(!active()||!s.labSession||to===phase())return;
   stopAuto();clearRoundNotice();LiveStage.stopSpeech();
-  s.labSession.studioPhase=to;expanded=false;save();draw();
+  s.labSession.studioPhase=to;expanded=false;save();if(typeof Darkside!=='undefined')Darkside.transition(to);draw();
   if(to==='xray'){
    const session=s.labSession;
    const row=latest(LiveLab.visibleLedger(ledger()),session.id);
@@ -47,6 +47,7 @@ const Theatre=(()=>{
   }
  }
  function attach(){
+  if(typeof Darkside!=='undefined')Darkside.sync();
   if(!active()){
    if(lastGame==='video')AuroraRoom.leave();if(lastGame==='roulette')ProRoulette.leave();
    lastGame='';activeId='';return;

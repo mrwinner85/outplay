@@ -1,0 +1,58 @@
+/* ---- transition ---- */
+.dk-trans{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.dk-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff 0,#ffe9b0 30%,#ffb300 70%);animation:dk-flash .5s ease-out forwards}
+@keyframes dk-flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.dk-glitter i{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;background:linear-gradient(135deg,#fff,#ffd75e 50%,#b8860b);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);transform:rotate(var(--r));animation:dk-fall 1.1s cubic-bezier(.5,0,.9,.4) var(--d) forwards}
+@keyframes dk-fall{0%{opacity:1;translate:0 0;scale:1.4}100%{opacity:0;translate:0 60vh;scale:.3;filter:grayscale(1) brightness(.3)}}
+.dk-black{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#1a0505 0,#000 75%);animation:dk-black 2s ease forwards}
+@keyframes dk-black{0%{opacity:0}16%{opacity:.2}30%{opacity:1}72%{opacity:1}100%{opacity:0}}
+.dk-bars i{position:absolute;left:0;right:0;top:var(--t);height:var(--h);background:linear-gradient(90deg,#ff1a1a66,#00e5ff33,#ff1a1a55);mix-blend-mode:screen;opacity:0;animation:dk-bar .9s steps(6) calc(.3s + var(--d)) forwards}
+@keyframes dk-bar{0%{opacity:0;translate:-30% 0}20%{opacity:1;translate:12% 0}40%{translate:-8% 0}60%{opacity:.7;translate:20% 0}80%{translate:-4% 0}100%{opacity:0;translate:0 0}}
+.dk-title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#f3e9e4;opacity:0;animation:dk-title 2s ease forwards}
+.dk-title small{font-size:.8rem;letter-spacing:.5em;text-transform:uppercase;color:#ff3b30;margin-bottom:10px}
+.dk-title b{position:relative;font:600 clamp(1.8rem,5vw,3.6rem)/1.1 Georgia,serif;letter-spacing:-.02em}
+.dk-title b:before,.dk-title b:after{content:attr(data-t);position:absolute;inset:0;mix-blend-mode:screen}
+.dk-title b:before{color:#ff1a1a;animation:dk-ab .35s steps(3) 4 alternate}
+.dk-title b:after{color:#00d0ff;animation:dk-ab .35s steps(3) 4 alternate-reverse}
+@keyframes dk-ab{0%{translate:-5px 1px}50%{translate:4px -2px}100%{translate:-1px 0}}
+@keyframes dk-title{0%,28%{opacity:0;scale:1.15;filter:blur(8px)}40%{opacity:1;scale:1;filter:none}72%{opacity:1}100%{opacity:0;scale:.97}}
+.dk-shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff6d0cc 50%,transparent 70%);animation:dk-shine .65s ease-out forwards}
+@keyframes dk-shine{from{translate:-100% 0}to{translate:100% 0}}
+/* ---- the room without the glitter ---- */
+.th-xray .th-play:after{background:radial-gradient(ellipse at 50% 42%,transparent 30%,#000000b8 100%),linear-gradient(#4a000018,#4a000018),repeating-linear-gradient(0deg,transparent 0 2px,#0000001f 2px 3px);box-shadow:inset 0 0 140px #000;animation:dk-flicker 9s steps(1) infinite}
+@keyframes dk-flicker{0%,100%{opacity:1}41%{opacity:.82}42%{opacity:1}43%{opacity:.7}44%{opacity:1}78%{opacity:.88}79%{opacity:1}}
+.th-xray .playpanel{filter:grayscale(.8) contrast(1.12) brightness(.72);transition:filter 1s}
+.th-xray.th-roulette .playpanel{filter:saturate(.6) contrast(1.08) brightness(.86)}
+.th-xray .ev-stage{filter:none}
+.ev-stage .ev-dark,.ev-stage .ev-dark2{opacity:0;transition:opacity .9s ease;z-index:3}
+body.dk-on .ev-stage .ev-dark{opacity:1;animation:dk-breathe 11s ease-in-out infinite}
+body.dk-on .ev-stage .ev-dark2{animation:dk-face 13s steps(1) infinite}
+@keyframes dk-breathe{50%{scale:1.025}}
+@keyframes dk-face{0%,100%{opacity:0}37%{opacity:1}38.2%{opacity:0}71%{opacity:1}71.6%{opacity:0}72.4%{opacity:1}73%{opacity:0}}
+.th-xray .th-head{background:#0a0606;border-bottom-color:#3d1414}
+.th-xray #lc-xray{background:#3d0b0b;border-color:#ff3b30;color:#ffd9d4;box-shadow:0 0 18px #ff3b3055}
+.th-xray .th-analysis{--sub:#c4aaa4;background:linear-gradient(170deg,#190b0b,#080505);border-color:#4d1717;color:#f1e4df}
+/* ---- truth panel ---- */
+.dk-truth{margin:4px 0 16px;padding:16px;border-radius:12px;background:linear-gradient(160deg,#2a0c0c,#120606);border:1px solid #6a1d1d;box-shadow:0 0 30px #ff1a1a14 inset}
+.dk-truth>small{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#ff6b5e;font-weight:700}
+.dk-truth h3{margin:6px 0 12px;font:600 1.45rem/1.15 Georgia,serif;color:#fff}
+.dk-red{color:#ff5a4d}
+.dk-split-bar{height:10px;border-radius:6px;background:#3a2a26;overflow:hidden}
+.dk-split-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff3b30,#a30f0f);animation:dk-grow 1.6s ease-out}
+@keyframes dk-grow{from{width:0}}
+.dk-split p{margin:8px 0 0;font-size:.9rem;line-height:1.45;color:#e8d8d2}
+.dk-facts{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.dk-facts li{padding:10px 12px;border-radius:9px;background:#00000055;border-left:3px solid #ff3b30}
+.dk-facts b{display:block;font:700 1.5rem/1.1 Georgia,serif}
+.dk-facts span{font-size:.84rem;color:#d3bfb8;line-height:1.35}
+.dk-say{margin:0;font-size:.9rem;line-height:1.5;color:#f1e4df}
+.dk-say em{color:#ff6b5e;font-style:normal;font-weight:700}
+.dk-numbers{margin-top:8px}
+.dk-numbers>summary{cursor:pointer;font-weight:600;padding:8px 0;color:#d9c5be}
+@media(prefers-reduced-motion:reduce){.th-xray .th-play:after,body.dk-on .ev-stage .ev-dark,body.dk-on .ev-stage .ev-dark2{animation:none}}
+.th-xray .playpanel{filter:grayscale(.78) contrast(1.1) brightness(.86)}
+.th-xray.th-roulette .playpanel{filter:saturate(.75) contrast(1.06) brightness(.92)}
+.th-xray .ev.pr-blueprint .ev-stage{filter:none}
+.th-xray .th-finances{background:#140808;border-bottom-color:#4d1717;color:#f1e4df}
+.th-xray .cv-hud{background:rgba(14,5,5,.9);border-color:#ff3b3066}
+.th-xray .th-play:after{background:radial-gradient(ellipse at 50% 42%,transparent 38%,#000000a0 100%),linear-gradient(#4a000014,#4a000014),repeating-linear-gradient(0deg,transparent 0 2px,#00000017 2px 3px);box-shadow:inset 0 0 110px #000}

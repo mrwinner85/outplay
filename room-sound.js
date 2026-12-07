@@ -3,7 +3,7 @@ const RoomSound=(()=>{
  const key='radura.suono.v1';
  let prefs={enabled:false,room:43,fx:65};
  try{Object.assign(prefs,JSON.parse(localStorage.getItem(key))||{})}catch{}
- let ctx,bus,background,effects,roomSource,roomFile,hiss,epoch=0,stopId=0;
+ let darkRoom=false;let ctx,bus,background,effects,roomSource,roomFile,hiss,epoch=0,stopId=0;
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}};
  const allowed=()=>prefs.enabled&&!document.hidden&&!document.querySelector('#dialog')?.open&&!!document.querySelector('.playpanel');
  const active=()=>ctx?.state==='running'&&allowed();
@@ -35,7 +35,7 @@ const RoomSound=(()=>{
  function sync(){
   if(!ctx)return;
   clearTimeout(stopId);
-  gainTo(background,volume('room')*.72);gainTo(effects,volume('fx')*.68);
+  gainTo(background,volume('room')*.72*(darkRoom?.12:1),darkRoom?.5:.1);gainTo(effects,volume('fx')*.68);
   if(active()){gainTo(bus,.8);void startRoom()}
   else{gainTo(bus,0,.043);stopAuroraMusic();cancelFx();stopId=setTimeout(()=>{if(!active())stopVoices()},260)}
  }
@@ -120,5 +120,5 @@ const RoomSound=(()=>{
    trigger(at,()=>voice({frequency:980+(i%4)*260,duration:.068,power:.025+level,q:.64,pan}));
   }
  }
- return {controls,toggle,round,chip,paper,sync,reset,payout,applause,auroraMusic,stopAuroraMusic,enabled:()=>prefs.enabled,effectLevel:()=>volume('fx')};
+ return {dark:v=>{darkRoom=!!v;sync()},controls,toggle,round,chip,paper,sync,reset,payout,applause,auroraMusic,stopAuroraMusic,enabled:()=>prefs.enabled,effectLevel:()=>volume('fx')};
 })();
