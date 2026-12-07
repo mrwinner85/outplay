@@ -60,7 +60,7 @@ const LoungeGames=(()=>{
   const rows={
    blackjack:[['Blackjack iniziale','2,5×'],['Mano vincente','2×'],['Parità di punteggio','1×']],
    baccarat:[['Punto','2×'],['Banco','1,95×'],['Pareggio','9×'],['Pareggio sulla posta Punto o Banco','1×']],
-   slot:Physics.symbols.map((v,i)=>['Tre '+v,Physics.triples[i]+'×']).concat([['Primi due simboli uguali, terzo diverso','0,5×']]),
+   slot:Physics.symbols.map((v,i)=>['Tre '+v,Physics.triples[i]+'×']).concat([['Primi due simboli uguali, terzo diverso','0,5×'],['Respin della Luna','1 coppia su '+Physics.SLOT.respin+': il terzo rullo rigira'],['Tre Lune','8 giri gratis, vincite ×2']]),
    poker:[['Scala reale','250×'],['Scala colore','50×'],['Poker','25×'],['Full','9×'],['Colore','6×'],['Scala','4×'],['Tris','3×'],['Doppia coppia','2×'],['Coppia di fanti o superiore','1×']],
    scratch:[['Premio massimo','5×'],['Restituzione della posta','1×'],['Biglietto vuoto','0×']],
    lotto:[['Uno dei 20 numeri estratti coincide con il tuo','4×']],

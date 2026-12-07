@@ -47,7 +47,7 @@ const ProfileJourney=(()=>{
   case 'game':return ['Quali giochi ti richiamano?','Puoi sceglierne quanti vuoi. Vedrai il margine della versione simulata di OUTPLAY per ciascuno.',options([...Object.entries(byGame()).map(([k,v])=>[k,v[0]]),['skip','Non ne ho uno']])];
   case 'triggers':return [a.role==='family'?'Quando ti sembra più difficile parlarne?':'Quando arriva la voglia?','Scegli fino a tre momenti, nell’ordine che senti tuo.',options(signalOptions(j).map(k=>[k,signals[k]]))];
   case 'goal':return [j.signals.includes('loss')?'Dopo una perdita, cosa vuoi riuscire a fare?':'Che cambiamento vuoi provare?', 'La prima tappa si adatterà alla tua scelta.',options([['stop','Smettere di giocare'],['reduce','Ridurre il gioco'],['observe','Capire cosa mi succede']])];
-  case 'prediction':return ['Entri con 100 €. Quanto rimane dopo un’ora?','Una video slot da casinò online, 1 € a giro, un giro ogni 30 secondi: 120 giri in un’ora. I giri gratis sono inclusi. Se il saldo finisce prima, la prova si ferma.',[]];
+  case 'prediction':{const g=simGames(j),names=g.map(x=>short[x]);return ['Entri con 100 €. Quanto rimane dopo un’ora?',(g.length>1?'Un’ora divisa tra '+listIt(names):'Un’ora di '+names[0])+', 1 € a giocata, al ritmo reale di un casinò online: '+g.map(x=>Math.round(pace[x]/g.length)+' giocate di '+short[x]).join(', ')+'. Se il saldo finisce prima, la prova si ferma.',[]]}
   case 'concern':return ['Che cosa ti ha portato qui?','Partiamo da un fatto che hai osservato.',options([['money','Spese che non capisco'],['silence','È difficile parlarne'],['time','Il tempo che manca'],['help','Vorrei capire come aiutare']])];
   case 'moment':return [a.concern==='money'?'Quando emergono i dubbi sulle spese?':'Quando riesci a trovare spazio per parlarne?', 'Scegli la situazione più vicina a te.',options([['alone','Quando siamo soli'],['bill','All’arrivo di una spesa'],['fight','Durante una discussione'],['never','Non ho trovato il momento']])];
   case 'boundary':return [a.concern==='money'?'Quale confine sui soldi vuoi proteggere?':'Quale spazio vuoi proteggere per primo?','È una tua decisione.',options([['bills','Le spese essenziali'],['sleep','Il mio riposo'],['space','Il tempo per me'],['trust','Un dialogo tranquillo']])];
@@ -55,11 +55,30 @@ const ProfileJourney=(()=>{
   case 'phrase':return ['Come inizieresti la conversazione?',a.concern==='money'?'C’è una spesa che non capisci. Immagina un momento tranquillo.':'Hai notato che il gioco occupa tempo. Immagina di avere un minuto insieme.',options([['fact','«Ho notato una cosa. Possiamo parlarne?»'],['promise','«Promettimi che smetti oggi.»'],['pay','«Se vuoi ci penso io questa volta.»']])];
   }
  }
- function forecast(){let wallet=10000,pot=seedPot,paid=0,free=0;const points=[wallet];while(paid<120&&wallet>=100){wallet-=100;const turn=auroraSpin(100,pot,false);pot=turn.nextPot;wallet+=turn.returned;paid++;if(turn.freeNext){const gift=auroraSpin(100,pot,true);pot=gift.nextPot;wallet+=gift.returned;free++}points.push(wallet)}return {points,paid,free,wallet}}
+ // One hour at 1 € a round, split evenly among the games the player chose.
+ // Rounds per hour follow each game's real pace.
+ const pace={video:120,slot:120,poker:120,roulette:50,blackjack:60,baccarat:60,scratch:60,orbita:60,lotto:12};
+ const short={video:'video slot',slot:'slot',poker:'videopoker',roulette:'roulette',blackjack:'blackjack',baccarat:'baccarat',scratch:'gratta e vinci',orbita:'ruota',lotto:'10eLotto'};
+ function simGames(j){const g=(j.answers?.games||[j.answers?.game]).filter(x=>pace[x]);return g.length?g:['video']}
+ const listIt=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a.at(-1);
+ function oneRound(game,wallet,pot){
+  if(game==='video'){const t=auroraSpin(100,pot,false);let back=t.returned,np=t.nextPot,free=0;if(t.freeNext){const g=auroraSpin(100,np,true);np=g.nextPot;back+=g.returned;free=1}return {back,pot:np,free,cost:100}}
+  const cfg={game,unit:100,count:1,initial:wallet,stop:true,raise:false,pot,bet:'bank',policy:'best',payments:Array.from({length:37},(_,n)=>n&&Physics.color(n)==='red'?200:0)};
+  const r=experimentPath(cfg);return {back:r.net+r.total,pot,free:r.freeSpins||0,cost:r.total}
+ }
+ function forecast(j){
+  const games=simGames(j);let wallet=10000,pot=seedPot,paid=0,free=0,staked=0;const points=[wallet],per={};
+  const plan=games.flatMap(g=>Array(Math.round(pace[g]/games.length)).fill(g));
+  // interleave so the chart mixes the games like a real evening
+  for(let i=plan.length-1;i>0;i--){const k=Physics.random(i+1);[plan[i],plan[k]]=[plan[k],plan[i]]}
+  for(const g of plan){if(wallet<100)break;const r=oneRound(g,wallet,pot);if(r.cost>wallet)break;wallet+=r.back-r.cost;pot=r.pot;free+=r.free;paid++;staked+=r.cost;per[g]=(per[g]||0)+1;points.push(wallet)}
+  const rate=staked?games.reduce((a,g)=>a+(per[g]||0)*rateFor({game:g,unit:100,stake:100,bet:'bank'}),0)/Math.max(1,paid):0;
+  return {points,paid,free,wallet,staked,games,per,rate,planned:plan.length}
+ }
  function chart(r){
   const points=r.points,top=Math.max(10000,...points),w=500,h=102;
   const y=n=>(h-10-(h-20)*n/top).toFixed(1);
-  const line=points.map((n,i)=>(6+(w-12)*i/120).toFixed(1)+','+y(n)).join(' ');
+  const line=points.map((n,i)=>(6+(w-12)*i/Math.max(1,r.planned||120)).toFixed(1)+','+y(n)).join(' ');
   return '<svg class="journey-chart" viewBox="0 0 500 102" role="img" aria-label="Andamento della simulazione. Da 100 euro a '+esc(euros(r.wallet/100))+'"><line x1="0" y1="'+y(10000)+'" x2="500" y2="'+y(10000)+'"/><polyline pathLength="1" points="'+line+'"/></svg>';
  }
  function reveal(j,key){
@@ -75,7 +94,8 @@ const ProfileJourney=(()=>{
    if(v==='skip')return ['Scegli con calma','Nel Laboratorio ogni tavolo mostra il proprio margine.'];const rate=optimalRate({game:v,unit:100,stake:100});return [Number.isFinite(rate)?pct(rate):byGame()[v]?.[0]||'Il tuo gioco',(Number.isFinite(rate)?'Margine teorico di '+byGame()[v][0]+' a 1 € per puntata iniziale, con le migliori decisioni consentite. ':'')+(byGame()[v]?.[1]||'')]}
   case 'triggers':return j.signals.length?[signals[j.signals[0]],'Il primo momento che hai scelto. '+(j.signals.length>1?'Gli altri ti aspettano sulla tua carta.':'Potrai aggiungerne altri quando li riconoscerai.')]:['Uno spazio aperto','Puoi aggiungere un momento anche più avanti.'];
   case 'goal':return [({stop:'Una pausa',reduce:'Un limite',observe:'Una domanda'})[v],({stop:'Scegli prima del prossimo impulso un gesto concreto per interrompere il gioco.',reduce:'Decidi quale spesa vuoi proteggere prima di aprire un tavolo.',observe:'Al prossimo richiamo, prova a riconoscere cosa è successo nei cinque minuti precedenti.'})[v]];
-  case 'prediction':if(!j.sim)return ['La prova può aspettare','Come primo passo puoi usare gli esercizi e la mappa dei tuoi momenti.'];return [euros(j.sim.wallet/100),'Avevi previsto '+euros(Number(v))+'. In un’ora la slot ha fatto '+j.sim.paid+' giri a pagamento'+(j.sim.free?' e '+j.sim.free+' gratis':'')+': hai puntato '+euros(j.sim.paid)+' in tutto. '+(j.sim.paid<120?'Il saldo è finito prima dell’ora. ':'')+'Una singola ora può anche chiudersi in attivo, ma la macchina è tarata per trattenere in media '+pct(auroraRate(100))+' di ogni euro puntato: più giri, più quella quota si accumula.',chart(j.sim)];
+  case 'prediction':{if(!j.sim)return ['La prova può aspettare','Come primo passo puoi usare gli esercizi e la mappa dei tuoi momenti.'];const m=j.sim,g=m.games||['video'],names=g.map(x=>short[x]),rate=m.rate??auroraRate(100),staked=m.staked??m.paid*100;
+   return [euros(m.wallet/100),'Avevi previsto '+euros(Number(v))+'. In un’ora di '+listIt(names)+' hai fatto '+m.paid+' giocate'+(m.free?' (più '+(m.free===1?'un giro gratis':m.free+' giri gratis')+')':'')+' e puntato '+euros(staked/100)+' in tutto: il tuo stesso denaro rigirato più volte. '+(m.paid<(m.planned||120)?'Il saldo è finito prima dell’ora. ':'')+'Una singola ora può anche chiudersi in attivo, ma '+(g.length>1?'questi giochi trattengono':'questo gioco trattiene')+' in media '+pct(rate)+' di ogni euro puntato: la perdita attesa di un’ora così è '+euros(staked*rate/100)+', e si ripete ogni volta che torni.',chart(m)]}
   case 'concern':return [chosen,({money:'Una singola transazione è un fatto concreto da cui partire, senza dover spiegare ogni comportamento.',silence:'Puoi preparare una frase breve e scegliere un momento tranquillo.',time:'Un impegno mancato può essere più facile da raccontare di una stima generica delle ore.',help:'Puoi chiedere un confronto anche per te, a prescindere dalle scelte dell’altra persona.'})[v]];
   case 'moment':return [chosen,({alone:'Scegli dieci minuti in cui entrambi possiate lasciare il telefono da parte.',bill:'Puoi annotare la spesa e parlarne quando avrete il tempo per ascoltarvi.',fight:'Se i toni salgono, puoi rimandare il confronto a un momento più calmo.',never:'Un primo colloquio con qualcuno di fiducia può aiutarti a scegliere quando iniziare.'})[v]];
   case 'boundary':return [chosen,({bills:'Annota la prossima scadenza condivisa e chi se ne occuperà.',sleep:'Puoi concordare un momento diurno per le conversazioni difficili.',space:'Scegli un impegno tuo che vuoi mantenere questa settimana.',trust:'Parti da una cosa che hai visto e da come ti sei sentito.'})[v]];
@@ -146,7 +166,7 @@ const ProfileJourney=(()=>{
    case 'journeygames':if(key==='game'){if(!(j.answers.games||[]).length){notify('Scegli almeno un gioco, oppure «Non ne ho uno».');break}j.answers.game=j.answers.games[0];j.revealed=true;persist(j);show()}break;
    case 'journeysignals':if(key==='triggers'){j.revealed=true;persist(j);show()}break;
    case 'journeyage':if(key==='prediction'){s.adult=true;persist(j);show()}break;
-   case 'journeynomodel':case 'journeysim':if(key==='prediction'){if(a==='journeysim'&&!s.adult)break;if(a==='journeysim'){j.answers.prediction=String($('#journey-estimate')?.value??60);j.sim=forecast()}else{j.answers.prediction='skip';delete j.sim}j.revealed=true;persist(j);show()}break;
+   case 'journeynomodel':case 'journeysim':if(key==='prediction'){if(a==='journeysim'&&!s.adult)break;if(a==='journeysim'){j.answers.prediction=String($('#journey-estimate')?.value??60);j.sim=forecast(j)}else{j.answers.prediction='skip';delete j.sim}j.revealed=true;persist(j);show()}break;
    case 'journeynext':if(j.revealed&&j.step<7){j.step++;j.revealed=false;persist(j);show()}break;
    case 'journeyundo':j.revealed=false;persist(j);show();break;
    case 'journeyback':if(j.step){j.adjusting=false;j.step--;j.revealed=false;persist(j);show()}break;

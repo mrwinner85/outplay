@@ -91,7 +91,7 @@ function rateFor(r){
  switch(r.game){
  case 'video':return auroraRate(u);
  case 'roulette':return 1/37;
- case 'slot':return 1-(186*u+30*Math.round(u/2))/(216*u);
+ case 'slot':return Physics.slotRate(u);
  case 'baccarat':{const p=.446246609344,b=.458597422633,t=1-p-b;return 1-({player:2*p+t,bank:b*Math.round(1.95*u)/u+t,tie:9*t}[r.bet||'player'])}
  case 'blackjack':return BjStrategy.edge(u);
  case 'poker':return PokerStrategy.edge;

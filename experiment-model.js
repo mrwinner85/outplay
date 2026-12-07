@@ -37,7 +37,7 @@ function experimentPath(cfg){
     }
     back=gross*stake/unit;break;
    }
-   case 'slot':back=Math.round(stake*Physics.reelPay([Physics.random(6),Physics.random(6),Physics.random(6)]));break;
+   case 'slot':back=Physics.slotSpin(stake).returned;break;
    case 'baccarat':back=Tables.baccarat(stake,cfg.bet,shoe).returned;break;
    case 'blackjack':{
     const [player,bank]=Tables.deal(shoe),hand={stake,player,bank,actions:[],shoe};
