@@ -164,7 +164,8 @@ const SlotLive=(()=>{
   if(auto&&!inMotion){auto--;void transact('new')}else draw();
   return true;
  }
+ function autoOn(){return auto>0}
  function leave(){auto=0;clearTimeout(autoTimer);clearTimeout(tick)}
  const busy=()=>Math.max(0,busyUntil-performance.now());
- return {render,attach,action,leave,busy,settledRow};
+ return {render,attach,action,leave,busy,settledRow,autoOn};
 })();

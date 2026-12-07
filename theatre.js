@@ -59,10 +59,12 @@ const Theatre=(()=>{
   if(page==='blackjack'&&typeof BjLive!=='undefined')BjLive.attach();
   if(page==='slot'&&typeof SlotLive!=='undefined')SlotLive.attach();
   if(s.liveTour?.session===s.labSession.id)LiveLab.afterDraw();
+  if(typeof Checkin!=='undefined'&&Checkin.needsEntry()&&!document.getElementById('dialog').open)setTimeout(()=>{if(Checkin.needsEntry()&&!document.getElementById('dialog').open)Checkin.entry()},350);
+  else if(typeof Guide!=='undefined')Guide.attach(page);
  }
  function menu(){
   const screen=!!document.fullscreenEnabled||!!document.documentElement?.webkitRequestFullscreen;
-  openModal('Opzioni del tavolo',gameNames[page],'<div class="th-menu">'+RoomSound.controls()+btn('Voce al tavolo · '+(s.liveVoice?'attiva':'spenta'),'th-voice','ghost')+btn('Vibrazione · '+(s.liveHaptics?'attiva':'spenta'),'th-haptic','ghost')+btn('Regole e pagamenti','rules:'+page,'ghost')+(screen?btn('Schermo intero','th-full','ghost'):'')+(page==='roulette'?btn('Bonus di benvenuto','th-bonus','ghost'):'')+btn('Emozione iniziale','th-emotion','ghost')+btn('Sospendi e cambia tavolo','nav:laboratorio','ghost')+btn('Concludi e apri il replay','exitgame','ghost')+'</div>');
+  openModal('Opzioni del tavolo',gameNames[page],'<div class="th-menu">'+RoomSound.controls()+btn('Voce al tavolo · '+(s.liveVoice?'attiva':'spenta'),'th-voice','ghost')+btn('Vibrazione · '+(s.liveHaptics?'attiva':'spenta'),'th-haptic','ghost')+btn('Regole e pagamenti','rules:'+page,'ghost')+btn('Guida rapida del tavolo','gg-start','ghost')+btn('Trucchi scoperti','gg-list','ghost')+(screen?btn('Schermo intero','th-full','ghost'):'')+(page==='roulette'?btn('Bonus di benvenuto','th-bonus','ghost'):'')+btn('Emozione iniziale','th-emotion','ghost')+btn('Sospendi e cambia tavolo','nav:laboratorio','ghost')+btn('Concludi e apri il replay','exitgame','ghost')+'</div>');
  }
  function bonusOffer(){
   const l=ledger(),b=l.welcomeBonus,amount=Math.min(10000,Math.max(0,balance(l)));
@@ -81,6 +83,7 @@ const Theatre=(()=>{
   if(page==='video'&&typeof AuroraRoom!=='undefined')AuroraRoom.leave();
   if(page==='roulette'&&typeof ProRoulette!=='undefined')ProRoulette.leave();
   if(typeof SlotLive!=='undefined')SlotLive.leave();
+  if(typeof Guide!=='undefined'){Guide.hide();Guide.end()}
   if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();
  }
  function action(a,v){

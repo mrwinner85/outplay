@@ -219,6 +219,6 @@ const AuroraRoom=(()=>{
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(page==='video')draw()}});
  window.addEventListener('pagehide',leave);
- return {selected,paytable,render,attach,action,stop,leave,begin,end,queueAuto,batchValid,decoy,fringeNote,stopTimes:()=>motion?.stops};
+ return {autoOn:()=>!!auto,selected,paytable,render,attach,action,stop,leave,begin,end,queueAuto,batchValid,decoy,fringeNote,stopTimes:()=>motion?.stops};
 })();
 
