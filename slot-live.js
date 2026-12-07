@@ -4,11 +4,11 @@
 // anticipation spin on the last reel when the first two match, a counted-up
 // win banner (also when the "win" is smaller than the bet), autoplay.
 const SlotLive=(()=>{
- const N=6,BETS=[20,50,100,200,500,1000,2000,5000];
+ const N=6,BETS=[10,20,50,100,200,500,1000,2000,5000,10000];
  const fmt=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
  const ch=c=>fmt.format(c/100);
  const mod=(a,n)=>(a%n+n)%n;
- const spins=new Map(),shown=new Set();let busyUntil=0,auto=0,autoTimer=0,lastSettled='';
+ const spins=new Map(),shown=new Set();const AUTO=[10,25,50,100,Infinity];let busyUntil=0,auto=0,autoTimer=0,lastSettled='';
  const xr=()=>s.labSession?.studioPhase==='xray';
 
  const defs='<svg class="sl-defs" aria-hidden="true" width="0" height="0"><defs>'+
@@ -119,9 +119,9 @@ const SlotLive=(()=>{
    if(settled&&last.free)hud='<div class="sl-hud sl-hud-done"><span>Bonus concluso · '+last.free.length+' giri gratis</span><span>Totale <b>'+ch(last.returned-(last.lineReturned||0))+'</b></span></div>';
   }
   const coins=fresh&&(big||last?.free)?'<div class="sl-coins" aria-hidden="true">'+Array.from({length:28},(_,i)=>'<i style="--x:'+((i*37)%100)+'%;--d:'+(i%7)*90+'ms;--s:'+(0.7+(i%5)*0.12)+'"></i>').join('')+'</div>':'';
-  const bi=Math.max(0,BETS.indexOf(unit));
+  const lower=BETS.filter(b=>b<unit).at(-1),higher=BETS.find(b=>b>unit);
   const freeMode=st&&last.free&&(st.free!=null||st.label==='intro');
-  const autoBtn=auto?'<button type="button" class="sl-auto sl-auto-on" data-act="sl-auto:0" aria-label="Ferma il gioco automatico"><span>'+auto+'</span>Stop</button>':'<button type="button" class="sl-auto" data-act="sl-auto:10"'+(spinningNow?' disabled':'')+' aria-label="Gioco automatico, 10 giri"><span>⟳</span>Auto</button>';
+  const autoBtn=auto?'<button type="button" class="sl-auto sl-auto-on" data-act="sl-auto:0" aria-label="Ferma il gioco automatico"><span>'+(auto===Infinity?'∞':auto)+'</span>Stop</button>':'<button type="button" class="sl-auto" data-act="sl-automenu"'+(spinningNow?' disabled':'')+' aria-label="Gioco automatico"><span>⟳</span>Auto</button>';
   return '<section class="playpanel sl-room'+(x?' sl-blueprint':'')+(freeMode?' sl-freemode':'')+'" data-sl-room data-state="'+(spinningNow?'spin':'idle')+'" aria-label="Luna d’Oro">'+defs+
    '<div class="sl-bg" aria-hidden="true"></div>'+
    '<div class="sl-cabinet"><div class="sl-logo" aria-hidden="true"><span>Luna</span><b>d’Oro</b></div>'+hud+
@@ -129,7 +129,7 @@ const SlotLive=(()=>{
     banner+coins+
    '</div>'+
    '<div class="sl-bar"><div class="sl-meter"><small>Credito</small><b>'+ch(avail)+'</b></div>'+
-    '<div class="sl-bet"><button type="button" data-act="denom:'+BETS[Math.max(0,bi-1)]/100+'" aria-label="Riduci la puntata"'+(spinningNow||auto||bi===0?' disabled':'')+'>−</button><div class="sl-meter"><small>Puntata</small><b>'+ch(unit)+'</b></div><button type="button" data-act="denom:'+BETS[Math.min(BETS.length-1,bi+1)]/100+'" aria-label="Aumenta la puntata"'+(spinningNow||auto||bi===BETS.length-1?' disabled':'')+'>+</button></div>'+
+    '<div class="sl-bet"><button type="button" data-act="denom:'+(lower??unit)/100+'" aria-label="Riduci la puntata"'+(spinningNow||auto||lower==null?' disabled':'')+'>−</button><button type="button" class="sl-meter sl-meter-btn" data-act="bp-open:slot" aria-label="Impostazioni della puntata"'+(spinningNow||auto?' disabled':'')+'><small>Puntata ⚙</small><b>'+ch(unit)+'</b></button><button type="button" data-act="denom:'+(higher??unit)/100+'" aria-label="Aumenta la puntata"'+(spinningNow||auto||higher==null?' disabled':'')+'>+</button></div>'+
     '<button type="button" class="sl-spin-btn" data-act="wager"'+(spinningNow||auto||!unit||unit>avail?' disabled':'')+' aria-label="Gira"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 20a15 15 0 1 0 1 9" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M40 10v11H29" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
     autoBtn+
     '<div class="sl-meter sl-meter-win"><small>Vincita</small><b>'+(settled?ch(last.returned):'—')+'</b></div>'+
@@ -155,8 +155,10 @@ const SlotLive=(()=>{
  }
  function settledRow(row){lastSettled=row.id}
  function action(a,v){
+  if(a==='sl-automenu'){openModal('Luna d’Oro','Gioco automatico','<p class="dialogtext">Quanti giri vuoi avviare con la puntata attuale? Puoi fermarli in qualsiasi momento.</p><div class="sl-batch">'+AUTO.map(n=>btn(n===Infinity?'Senza limite':n+' giri','sl-auto:'+(n===Infinity?'inf':n),'ghost')).join('')+'</div>');return true}
   if(a!=='sl-auto')return false;
-  auto=Number(v)||0;clearTimeout(autoTimer);
+  if(document.querySelector('#dialog')?.open)closeModal();
+  auto=v==='inf'?Infinity:Number(v)||0;clearTimeout(autoTimer);
   const unit=Tables.parseMoney(amountText.slot??String(stakes.slot/100))||0;
   if(auto&&(unit>balance(ledger())||document.querySelector('#dialog')?.open))auto=0;
   if(auto&&!inMotion){auto--;void transact('new')}else draw();

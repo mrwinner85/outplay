@@ -1,0 +1,17 @@
+.bp{display:grid;gap:10px}
+.bp-total{text-align:center;padding:14px;border-radius:12px;background:linear-gradient(160deg,#2a1d14,#120d0a);border:1px solid #6b4a2c}
+.bp-total small{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#d9b98a}
+.bp-total strong{display:block;font:700 2.2rem/1.2 Georgia,serif;color:#ffe2a8}
+.bp-total span{font-size:.85rem;color:#c9b8a3}
+.bp-total em{display:block;margin-top:4px;font-style:normal;font-size:.82rem;color:#ff8a5c}
+.bp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.bp-step{display:flex;align-items:center;gap:10px}
+.bp-step b{min-width:74px;text-align:center;font-size:1.05rem}
+.bp-step button{width:38px;height:38px;border-radius:50%;border:1px solid #8a6a45;background:#241a13;color:#ffe2a8;font-size:1.3rem;font-weight:700}
+.bp-step button:disabled{opacity:.35}
+.bp-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.bp-quick button{padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:#1f1814;font-weight:600;font-size:.88rem}
+.bp-quick button[aria-pressed=true]{border-color:#ff500b;background:#3a1e10;color:#ffd2b8}
+.bp-free{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem;color:var(--sub)}
+.bp-free input{width:96px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#120e0c;color:var(--ink);text-align:right}
+.sl-bet .sl-meter-btn{background:none;border:0;color:inherit;cursor:pointer;padding:0 4px}

@@ -85,3 +85,4 @@
 
 .ar-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap}
 @container (min-width:345px) and (max-width:610px) and (min-height:360px){.ar-controls .ar-bet>button{min-width:36px;min-height:44px}.ar-functions>button,.ar-tools>button{min-width:44px;min-height:44px}}
+.ar-batch{display:flex;flex-wrap:wrap;gap:8px}.ar-batch button{flex:1 1 30%;padding:0 14px}
