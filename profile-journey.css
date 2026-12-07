@@ -43,3 +43,8 @@
 @keyframes journey-arrive{from{opacity:.3;transform:translateY(5px)}}
 @media(max-width:420px){.journey-choices{gap:.4rem}.journey-opt{font-size:.95rem}.journey-actions .primary{flex-grow:1}#modal:has(.profile-journey){padding:1rem}}
 @media(prefers-reduced-motion:reduce){.profile-journey,.journey-id,.journey-reveal strong,.journey-chart polyline{animation:none}}
+.journey-games{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.5rem}
+.journey-games li{display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem;padding:.7rem .9rem;border-radius:12px;background:rgba(255,255,255,.06)}
+.journey-games b{font-size:1.25rem;color:#ff7a3d}
+.journey-games small{grid-column:1/-1;opacity:.7;line-height:1.35}
+.journey-opt[aria-pressed=true] b{margin-left:.4em}
