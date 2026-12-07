@@ -126,7 +126,7 @@ const SlotLive=(()=>{
   const autoBtn=auto?'<button type="button" class="sl-auto sl-auto-on" data-act="sl-auto:0" aria-label="Ferma il gioco automatico"><span>'+(auto===Infinity?'∞':auto)+'</span>Stop</button>':'<button type="button" class="sl-auto" data-act="sl-automenu"'+(spinningNow?' disabled':'')+' aria-label="Gioco automatico"><span>⟳</span>Auto</button>';
   return '<section class="playpanel sl-room'+(x?' sl-blueprint':'')+(freeMode?' sl-freemode':'')+shake+'" style="--fx-age:'+(-Math.round(age))+'ms" data-fx="'+(st?.kind==='banner'&&st.label?st.label+':'+Math.round(st.t0):'')+'" data-sl-room data-state="'+(spinningNow?'spin':'idle')+'" aria-label="Luna d’Oro">'+defs+
    '<div class="sl-bg" aria-hidden="true"></div>'+(freeMode&&!x?SlotFx.night():'')+
-   '<div class="sl-cabinet"><div class="sl-logo" aria-hidden="true"><span>Luna</span><b>d’Oro</b></div>'+hud+
+   '<div class="sl-cabinet"><div class="sl-logo" aria-hidden="true"><i>OUTPLAY</i><span>Luna</span><b>d’Oro</b></div>'+hud+
     '<div class="sl-window'+(line&&!spinningNow?' sl-line-win'+(fo[1]===fo[2]?' sl-triple':''):'')+'"><div class="sl-reels" role="img" aria-label="'+esc(last?fo.map(n=>Physics.symbols[n]).join(', '):'Rulli in attesa')+'">'+reelsHtml+'</div><span class="sl-payline" aria-hidden="true"></span></div>'+
     banner+coins+fx+
    '</div>'+

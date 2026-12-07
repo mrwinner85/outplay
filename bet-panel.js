@@ -4,8 +4,8 @@
 const BetPanel=(()=>{
  const VALUES=[1,2,5,10,20,50,100],LEVELS=10;
  const cfg={
-  slot:{coins:10,name:'Luna d’Oro',get:()=>stakes.slot,set:c=>{stakes.slot=c;amountText.slot=String(c/100)}},
-  video:{coins:20,name:'Aurora',get:()=>AuroraRoom.selected(),set:c=>{s.auroraUnit=c;save()}}
+  slot:{coins:10,name:'OUTPLAY Luna d’Oro',get:()=>stakes.slot,set:c=>{stakes.slot=c;amountText.slot=String(c/100)}},
+  video:{coins:20,name:'OUTPLAY Aurora',get:()=>AuroraRoom.selected(),set:c=>{s.auroraUnit=c;save()}}
  };
  const eur=c=>(c/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
  let st=null;

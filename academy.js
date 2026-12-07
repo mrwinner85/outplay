@@ -43,7 +43,8 @@ function extraAction(a,v){
  case 'endsuspended':finishSession('oggi');return true;
  case 'exitgame':if(s.labSession){finishSession('laboratorio');return true}break;
  case 'double-slip':if(ticket.length&&!inMotion){if(Theatre.xray())notify('Il raddoppio aumenta la posta. Le probabilità del giro restano uguali.');signalOnce('double','Raddoppio della posta','La copertura resta uguale, il denaro esposto raddoppia.')}break;
- case 'refill':openModal('Credito esaurito','Cosa stai provando adesso?',formBox('refill',area('Prima della ricarica','emotion','',true),'Registra e ricarica 100 € virtuali'));return true;
+ case 'refill':openModal('Ricarica fiche','Cosa stai provando adesso?','<p class="dialogtext">Un tocco e ricarichi 100 € virtuali. In un casinò vero, questo è il momento in cui si rimette mano al portafoglio.</p><div class="ck-chips refill-chips">'+REFILL_FEEL.map((t,i)=>'<button type="button" class="ck-chip" data-act="refill-go:'+i+'">'+t+'</button>').join('')+'</div><div class="buttons">'+btn('Ricarica senza rispondere','refill-go:-1','ghost')+'</div>');return true;
+ case 'refill-go':void doRefill(REFILL_FEEL[+v]||'');return true;
  case 'showstats':{const panel=$('#smontaggio');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start'});return true}
  case 'accelerate':acceleration();return true;
  case 'hold':void extraTransaction('hold',{index:v});return true;

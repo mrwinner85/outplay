@@ -17,7 +17,7 @@ function navButton(k){return '<button class="nav '+(page===k?'active':'')+'" '+(
 function draw(persistSession=true){
  const scene=isGame(page);
  if(lockRequired(page)){Theatre.attach();renderLock();return}
- document.title=(scene?gameNames[page]:pages[page][0])+' · OUTPLAY';
+ document.title=scene?gameNames[page]:pages[page][0]+' · OUTPLAY';
  $('#rail').innerHTML='<div class="rail-top"><a class="brand" href="#oggi"><img src="icon.svg" alt=""><span class="outplay-word"><span>OUT</span>PLAY</span></a>'+btn(ic('close'),'menu','mob x')+'</div><div class="rail-label">Spazio personale</div><nav>'+['oggi','laboratorio','articoli','capitoli','esercizi','diario','mappa','soldi','famiglia','protezioni'].map(navButton).join('')+'</nav><div class="bottom">'+navButton('aiuto')+navButton('profilo')+'</div>';
  if(scene)$('#rail [data-act="nav:laboratorio"]').classList.add('active');
  $('#top').innerHTML='<div class="crumb">'+ic('home')+' <span>/</span> Spazio personale <span>/</span> <b>'+(scene?gameNames[page]:pages[page][0])+'</b></div>'+btn(ic('menu')+'<span class="mobile-brand"><span class="outplay-word"><span>OUT</span>PLAY</span></span>','menu','mob')+btn(ic('hand')+' Ho voglia di giocare','impulse','urgent');

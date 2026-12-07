@@ -161,7 +161,7 @@ const ProRoulette=(()=>{
   return '<section class="pr-room playpanel ev '+(lightningEnabled()?'pr-electric ':'')+(xr()?'pr-blueprint':'')+'" data-pr-room data-camera="'+shot+'" data-phase="'+(open?'open':'closed')+'" data-dealer-pose="'+cue.pose+'" aria-label="Roulette Privé">'+
    '<div class="ev-slot" data-ev-slot></div><div class="ev-shade" aria-hidden="true"></div>'+
    '<div class="pr-lens ev-lens">'+RouletteRender.markup(drawRow,shot)+'</div>'+
-   '<div class="ev-head"><div class="ev-title"><span class="ev-live"><i></i>LIVE</span><h2>Roulette <em>Privé</em></h2><small>Puntate 0,10 – 500 · Tavolo 07</small></div>'+
+   '<div class="ev-head"><div class="ev-title"><span class="ev-live"><i></i>LIVE</span><h2>OUTPLAY <em>Roulette</em></h2><small>Puntate 0,10 – 500 · Tavolo 07</small></div>'+
     '<div class="ev-headtools"><button class="pr-variant ev-pill" data-act="rvariant:'+(lightningEnabled()?'classic':'light')+'" aria-pressed="'+lightningEnabled()+'"'+disabled(!open||ticket.length)+'>'+svg('switch')+(lightningEnabled()?'Fulmini attivi':'Fulmini')+'</button><span class="ev-pill">'+svg('users')+' '+(180+((rows.length*7)%40))+'</span><button class="ev-pill" data-act="pr-camera" aria-label="Cambia inquadratura">'+svg('camera')+'</button></div></div>'+
    '<button type="button" class="ev-chat" data-act="pr-panel:chat" aria-label="Apri la chat del tavolo">'+feed+'</button>'+
    '<div class="pr-subtitle ev-caption" role="status" aria-live="polite" aria-atomic="true"><span data-pr-caption>'+esc(cue.text)+'</span></div>'+

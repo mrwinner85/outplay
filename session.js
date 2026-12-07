@@ -89,6 +89,11 @@ document.addEventListener('submit',async e=>{
  if(id==='accelerate')runExperiment(v);
  if(id==='beforeemotion'&&s.labSession?.game===page&&!sessionRows().length){s.labSession.emotion=v.emotion;save();closeModal();draw()}
  if(id==='debrief'&&s.labSession){const session=s.labSession,t=sessionStats();log('debrief','Fine sessione · '+gameNames[session.game],t.minutes+' min · Puntato '+money(t.stake)+' · Perdita attesa '+t.expected+' · Risultato '+signed(t.net)+' · Prima: '+session.emotion+' · Dopo: '+v.after+' · Segnale: '+v.trigger,{game:session.game,session:session.id});delete s.labSession;save();closeModal();go(leavingTo)}
- if(id==='refill'){await withLedger(()=>{const l=ledger();if(!s.adult||balance(l)>0)return;l.credits=[...(l.credits||[]),{date:day(),at:Date.now(),amount:10000,emotion:v.emotion}];persist(l);log('refill','Ricarica virtuale di 100 €',v.emotion,{game:page})});closeModal();draw()}
+ if(id==='refill'){await doRefill(v.emotion||'')}
 });
 
+
+const LOW_CREDIT=500;
+function lowCredit(l){return balance(l)<LOW_CREDIT}
+async function doRefill(emotion){await withLedger(()=>{const l=ledger();if(!s.adult||!lowCredit(l))return;l.credits=[...(l.credits||[]),{date:day(),at:Date.now(),amount:10000,emotion}];persist(l);log('refill','Ricarica virtuale di 100 €',emotion,{game:page})});closeModal();draw()}
+const REFILL_FEEL=['Voglio rifarmi','Sono nervoso','Mi sto annoiando','Sono curioso','Tutto tranquillo'];

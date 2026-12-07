@@ -1,6 +1,6 @@
 'use strict';
 const ledgerKey='radura.simulazioni.v2';
-const gameNames={roulette:'Roulette europea',slot:'Slot classica',blackjack:'Blackjack',baccarat:'Baccarat'};
+const gameNames={roulette:'OUTPLAY Roulette',slot:'OUTPLAY Luna d’Oro',blackjack:'OUTPLAY Blackjack',baccarat:'OUTPLAY Baccarat'};
 const isGame=k=>Object.hasOwn(gameNames,k);
 const money=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n/100);
 const signed=n=>(n>0?'+':'')+money(n);

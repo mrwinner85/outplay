@@ -79,3 +79,6 @@
 .sl-room:not(.sl-blueprint)[data-fx^="moons"] .sl-moon{animation:sfx-moonwin .45s ease-in-out infinite alternate}
 @keyframes sfx-moonwin{to{scale:1.22;filter:drop-shadow(0 0 16px #ffe08a) brightness(1.3)}}
 .sl-freemode .sl-cabinet{z-index:2}.sfx-night{z-index:0}
+
+.sl-logo i{font:800 clamp(.6rem,1cqw,.8rem)/1 system-ui;font-style:normal;letter-spacing:.42em;color:#fff;opacity:.9;margin-bottom:5px;text-indent:.42em}
+.ar-logotype h1 small{display:block;font:800 .28em/1 system-ui;letter-spacing:.42em;color:#fff;opacity:.9;margin-bottom:.35em;text-indent:.42em;-webkit-text-fill-color:#fff}

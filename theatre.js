@@ -29,8 +29,8 @@ const Theatre=(()=>{
   if(activeId!==session.id){activeId=session.id;expanded=false}
   const l=ledger(),visible=LiveLab.visibleLedger(l);
   const table=k==='roulette'?ProRoulette.render(l):k==='video'?AuroraRoom.render(l):k==='blackjack'&&typeof BjLive!=='undefined'?BjLive.render(l):k==='slot'&&typeof SlotLive!=='undefined'?SlotLive.render(l):LoungeGames.render(k,l);
-  const poor=balance(l)<=0&&!inMotion;
-  const credit=poor?'<div class="th-credit"><b>'+ (reservedStakes(l)?'Credito impegnato':'Saldo esaurito')+'</b>'+btn('Ricarica fiche','refill','ghost')+'</div>':'';
+  const poor=typeof lowCredit==='function'?lowCredit(l):balance(l)<=0;
+  const credit=poor?'<div class="th-credit"><b>'+ (balance(l)>0?'Saldo quasi finito':reservedStakes(l)?'Credito impegnato':'Saldo esaurito')+'</b>'+btn('Ricarica fiche','refill','ghost')+'</div>':'';
   const guide=xray()&&s.liveTour?.session===session.id&&s.liveTour.step&&!s.liveTour.done&&!s.liveTour.skip?LiveLab.tourCard():'';
   return '<section class="theatre th-'+k+(xray()?' th-xray':' th-sala')+'" aria-label="'+esc(gameNames[k])+'">'+head()+'<div class="th-body"><div class="th-play">'+credit+table+(xray()&&typeof Controvoce!=='undefined'?Controvoce.render(k,visible):'')+'</div>'+(xray()?explanation(k,visible,sessionStats(visible)):'')+'</div>'+(guide?'<div class="th-tour">'+guide+'</div>':'')+'</section>';
  }

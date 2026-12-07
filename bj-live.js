@@ -117,9 +117,9 @@ const BjLive=(()=>{
    tray='<div class="bj-betbar"><div class="pr-tray bj-chips" role="group" aria-label="Valore della puntata">'+[1,2,5,10,25].map((n,i)=>'<button type="button" class="pr-chip pr-ink-'+i+'" data-act="denom:'+n+'" aria-pressed="'+(unit===n*100)+'" aria-label="Punta '+n+' fiche"'+(inMotion?' disabled':'')+'><b>'+n+'</b></button>').join('')+'</div>'+
     '<button type="button" class="bj-deal" data-act="wager"'+(inMotion||!unit||unit>avail?' disabled':'')+'><b>'+(t.follow?'Punta dietro '+esc(Tables.seatNames[t.follow]):'Distribuisci')+'</b><small>'+ch(unit)+' fiche</small></button></div>';
   }
-  return '<section class="playpanel bj-room'+(x?' bj-blueprint':'')+'" data-bj-room data-phase="'+t.phase+'" aria-label="Blackjack Privé">'+
+  return '<section class="playpanel bj-room'+(x?' bj-blueprint':'')+'" data-bj-room data-phase="'+t.phase+'" aria-label="OUTPLAY Blackjack">'+
    '<div class="bj-stage" aria-hidden="true"><img src="media/bj-studio.webp" alt=""></div><div class="bj-shade" aria-hidden="true"></div>'+
-   '<div class="ev-head bj-head"><div class="ev-title"><span class="ev-live"><i></i>LIVE</span><h2>Blackjack <em>Privé</em></h2><small>Puntate 1 – 500 · Tavolo 3</small></div><div class="ev-pills"><span class="ev-pill">'+players+'/7 posti</span></div></div>'+
+   '<div class="ev-head bj-head"><div class="ev-title"><span class="ev-live"><i></i>LIVE</span><h2>OUTPLAY <em>Blackjack</em></h2><small>Puntate 1 – 500 · Tavolo 3</small></div><div class="ev-pills"><span class="ev-pill">'+players+'/7 posti</span></div></div>'+
    '<p class="ev-caption bj-caption" role="status">'+esc(caption)+'</p>'+
    '<div class="bj-felt"><svg class="bj-print" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><defs><path id="bj-arc1" d="M150,40 Q500,250 850,40"/><path id="bj-arc2" d="M210,40 Q500,205 790,40"/></defs><text><textPath href="#bj-arc1" startOffset="50%" text-anchor="middle">IL BLACKJACK PAGA 3 A 2</textPath></text><text class="bj-print-small"><textPath href="#bj-arc2" startOffset="50%" text-anchor="middle">IL BANCO STA SU TUTTI I 17 E CHIEDE CARTA FINO A 16</textPath></text></svg>'+
     '<div class="bj-dealer"><span class="bj-cards">'+dealerCards+dealerScore+'</span></div>'+

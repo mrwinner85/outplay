@@ -40,7 +40,7 @@ const EvoRoulette=(()=>{
    const ns=g.numbers,nz=ns.filter(Boolean),cs=nz.map(n=>pos(n).c+.5),rs=nz.map(n=>pos(n).r+.5);
    const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
    const x=ns.includes(0)?0:avg(cs)/12;
-   const line=(ns.length===3&&new Set(cs).size===1)||ns.length===6;
+   const line=!ns.includes(0)&&((ns.length===3&&new Set(cs).size===1)||ns.length===6);
    const y=line||(ns.length===4&&ns.includes(0))?1:avg(rs)/3;
    return '<span class="ev-seam" style="left:'+(x*100).toFixed(3)+'%;top:'+(y*100).toFixed(3)+'%" title="'+esc(ns.join('/')+' · '+val(g.amount))+'">'+chip(g.amount)+'</span>';
   }).join('');

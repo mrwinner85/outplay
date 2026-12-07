@@ -72,7 +72,7 @@ const AuroraRoom=(()=>{
   const free=rolling?motion.row.stake===0:!!l.bonus,unit=rolling?motion.row.unit:selected(l),ready=rolling||balance(l)>=unit||free;
   const msg=cabinetMessage(out,rolling,l);
   const settledWin=!rolling&&out?.returned>0;
-  const canRefill=!free&&balance(l)<=0;
+  const canRefill=!free&&balance(l)<Math.min(unit,typeof LOW_CREDIT!=='undefined'?LOW_CREDIT:1);
   const pressed=(state)=>'aria-pressed="'+state+'"';
   const cue=!rolling&&lastCue&&out?.id===lastCue.row&&performance.now()-lastCue.start<lastCue.hold?lastCue:null;
   const freeIntro=free&&!rolling?'<div class="ar-award ar-free"'+(cue&&settledWin?' hidden':'')+'>'+(typeof SlotFx!=='undefined'&&!cue?SlotFx.overlay('intro',0):'')+'<small>Le lune di Iside</small><strong>Giro gratis</strong><button type="button" data-act="ar-spin">Gioca il giro gratis</button></div>':'';
@@ -83,7 +83,7 @@ const AuroraRoom=(()=>{
   const stage='<div class="ar-body">'+drawReels(out,rolling,cue)+freeIntro+'</div>';
   const sub=ray()&&out&&!rolling?([fringeNote(out),suspenseNote(out)].filter(Boolean).join(' ')+(dark?' Accredito '+money(out.returned)+' su '+money(out.stake)+' di posta. Perdita netta '+money(out.stake-out.returned)+'.':'')):'';
   return '<section class="ar-room playpanel'+(rolling?' ar-spinning':'')+(settledWin&&cue?' ar-celebrate':'')+(ray()?' ar-rays':'')+(dark?' ar-loss':'')+'" aria-label="Aurora, le reliquie di Iside">'+
-  '<header class="ar-crown"><div class="ar-logotype"><h1>Aurora</h1><span>Le reliquie di Iside</span></div><div class="ar-jackpot"><small>Jackpot</small><b data-ar-pot>'+chips(jackpot)+'</b></div></header>'+
+  '<header class="ar-crown"><div class="ar-logotype"><h1><small>OUTPLAY</small>Aurora</h1><span>Le reliquie di Iside</span></div><div class="ar-jackpot"><small>Jackpot</small><b data-ar-pot>'+chips(jackpot)+'</b></div></header>'+
   stage+'<div class="ar-status" role="status" aria-live="polite">'+(settledWin?'<span>'+msg+'</span> <b aria-hidden="true">'+chips(out.returned)+'</b><span class="ar-sr">'+chips(out.returned)+' fiche</span>':msg)+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'+
   '<footer class="ar-controls"><div class="ar-wallet"><small>Saldo</small><strong>'+chips(Math.max(0,currentBal))+'</strong>'+(ray()?'<span>'+money(Math.max(0,currentBal))+'</span>':'')+'</div>'+
   '<div class="ar-bet"><button aria-label="Riduci puntata" type="button" data-act="ar-unit:minus" '+(locked?'disabled':'')+'>−</button><button type="button" class="ar-value" data-act="ar-custom" '+(locked?'disabled':'')+'><small>Puntata ⚙</small><b>'+chips(unit)+'</b>'+(ray()?'<span>'+money(unit)+'</span>':'')+'</button><button aria-label="Aumenta puntata" type="button" data-act="ar-unit:plus" '+(locked?'disabled':'')+'>+</button></div>'+
