@@ -84,8 +84,11 @@ const Guide=(()=>{
   {id:'auto',test:()=>typeof SlotLive!=='undefined'&&SlotLive.autoOn?.()||typeof AuroraRoom!=='undefined'&&AuroraRoom.autoOn?.(),
    make:()=>({head:'Il gioco automatico toglie le pause',body:'Con l’autoplay i giri partono da soli, uno ogni pochi secondi. Non c’è più il momento in cui decidi se continuare.',
     more:'A questo ritmo si fanno centinaia di giri all’ora. Ogni giro trattiene una piccola parte della puntata, e le piccole parti si sommano in fretta. Le pause sono il tuo strumento di controllo: l’autoplay le cancella.'})},
-  {id:'margin',bg:10,make:(r,k,rows)=>{const st=rows.reduce((a,x)=>a+x.stake,0),ret=rows.reduce((a,x)=>a+x.returned,0);return {head:'Il conto dopo '+rows.length+' giocate',body:'Hai messo sul tavolo '+eur(st)+' in tutto e ne sono tornati '+eur(ret)+'. Non hai “speso” '+eur(st)+': hai rigirato più volte gli stessi soldi.',
-    more:'A ogni giro il banco trattiene in media una piccola percentuale della puntata. Su un giro non si vede, su cento sì. È così che un gioco “quasi pari” diventa una perdita sicura nel tempo: non serve sfortuna, basta giocare abbastanza.'}}},
+  {id:'margin',bg:10,make:(r,k,rows)=>{const st=rows.reduce((a,x)=>a+x.stake,0),ret=rows.reduce((a,x)=>a+x.returned,0),d=ret-st;let rate=0;try{rate=optimalRate({...r,game:k})}catch(e){}const per=rate?(rate*100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'una parte';
+   return d>0?{head:'Dopo '+rows.length+' giocate sei sopra di '+eur(d),body:'All’inizio capita spesso. Ma su ogni 100 € puntati il banco se ne tiene in media '+per+': se continui, il conto gira dalla sua parte.',
+    more:'Chi vince all’inizio tende a restare di più e a puntare di più: è il momento in cui il gioco aggancia. I soldi che hai in più adesso sono tuoi solo se smetti. Se continui, li stai solo prestando al banco.'}
+   :{head:'Dopo '+rows.length+' giocate sei sotto di '+eur(-d),body:'Hai puntato '+eur(st)+' in tutto e ti sono tornati '+eur(ret)+'. Non è sfortuna: su ogni 100 € puntati il banco se ne tiene in media '+per+'.',
+    more:'Questa cifra non si recupera continuando: più giocate fai, più volte il banco prende la sua parte. Può andarti bene per un po’, ma il conto finale va in una direzione sola.'}}},
   {id:'time',bg:25,make:()=>({head:'Hai guardato l’orologio?',body:'Nei casinò non ci sono orologi né finestre, e online il giro dopo parte in un attimo. Il tempo vola più di quanto pensi.',
     more:'Velocità e assenza di pause sono progettate per farti perdere la cognizione del tempo. Un trucco semplice: decidi prima quanto restare e metti una sveglia. Con i Raggi X vedi tempo al tavolo e ritmo di gioco.'})}
  ];
@@ -114,7 +117,7 @@ const Guide=(()=>{
   ldw:'Si chiama “perdita travestita da vincita”. Luci, suoni e la scritta “vincita” partono anche quando incassi meno di quanto hai puntato. Il cervello registra la festa, non il conto: per questo sembra di vincere spesso mentre il saldo scende. Guarda sempre il saldo, non la scritta.',
   near:'Ogni giro è indipendente: la macchina non “si avvicina” al premio. Il quasi-vincita però accende nel cervello gli stessi circuiti di una vincita vera, e la voglia di riprovare cresce. I giochi lo mostrano spesso proprio per questo.',
   edge:'A ogni giocata il banco trattiene in media una piccola percentuale della puntata. Su un giro non si vede, su cento sì. Non serve sfortuna per perdere: basta giocare abbastanza a lungo.',
-  churn:'I soldi puntati non sono soldi “spesi” una volta: sono gli stessi soldi che girano più volte. A ogni passaggio il banco ne trattiene una parte. Per questo con 100 € si possono puntare 1.000 € in una sera, e perderne molti più di quanto sembri.',
+  churn:'Con 100 € in tasca si può arrivare a puntarne 1.000 in una sera, perché ogni volta rigiochi quello che ti torna. Il banco prende la sua parte su ogni puntata, non sui 100 € iniziali. Per questo si perde molto più in fretta di quanto sembri.',
   pace:'La velocità è il vero moltiplicatore delle perdite. Un gioco con un margine “piccolo”, giocato centinaia di volte l’ora, costa più di un gioco con un margine grande giocato di rado.',
   memory:'Dadi, palline e rulli non hanno memoria. Dopo dieci perdite la probabilità è identica a quella del primo giro. La sensazione che “adesso deve uscire” ha un nome: fallacia del giocatore.',
   win:'Le vincite restano impresse, le perdite scivolano via. È il motivo per cui si ricorda “quella sera che ho vinto” e non quanto è costato arrivarci. Il momento in cui sei sopra è quello in cui fermarsi conviene di più.',
@@ -125,45 +128,48 @@ const Guide=(()=>{
  };
  function narrate(k,r,rows){
   const n=rows.length,net=r.returned-r.stake,staked=rows.reduce((a,x)=>a+x.stake,0),back=rows.reduce((a,x)=>a+x.returned,0),tot=back-staked;
-  const sg=c=>(c>0?'+':c<0?'−':'')+eur(Math.abs(c));
   let rate=0;try{rate=optimalRate({...r,game:k})}catch(e){}
   const p=rows.at(-2),ms=Math.max(1,Date.now()-(s.labSession?.at||Date.now())),perHour=Math.round(n/(ms/3600000));
-  const L=(tone,text,more)=>({tone,text,more});
-  if(p&&p.returned<p.stake&&r.stake>p.stake&&net<0)return L('bad','Hai alzato da '+eur(p.stake)+' a '+eur(r.stake)+' per rifarti, ed è andata male: '+sg(net)+'.','chase');
-  if(r.returned>0&&net<0)return L('bad','Il gioco festeggia «'+eur(r.returned)+' vinti». Ne avevi puntati '+eur(r.stake)+': in realtà hai perso '+eur(-net)+'.','ldw');
+  const L=(tone,head,text,more)=>({tone,head,text,more});
+  const lost='Hai perso '+eur(-net),won='Hai vinto '+eur(net);
+  const sofar=tot<0?'Dall’inizio sei sotto di '+eur(-tot)+'.':tot>0?'Dall’inizio sei ancora sopra di '+eur(tot)+'.':'Dall’inizio sei in pari.';
+  const slotty=k==='slot'||k==='video'||k==='pioggia';
+  if(p&&p.returned<p.stake&&r.stake>p.stake&&net<0)return L('bad',lost,'Avevi alzato la puntata da '+eur(p.stake)+' a '+eur(r.stake)+' per recuperare. Puntare di più non fa vincere di più: fa solo perdere più in fretta.','chase');
+  if(r.returned>0&&net<0)return L('bad',lost+', anche se il gioco festeggia','Hai puntato '+eur(r.stake)+' e te ne ha ridati '+eur(r.returned)+'. La scritta «vincita» conta solo quello che torna, non quello che hai messo.','ldw');
   if(k==='roulette'&&typeof r.outcome==='number'){
-   const num=r.outcome+' '+(r.outcome===0?'verde':Physics.color(r.outcome)==='red'?'rosso':'nero');
+   const num='Esce il '+r.outcome+' '+(r.outcome===0?'verde':Physics.color(r.outcome)==='red'?'rosso':'nero')+'. ';
    let cover=0;try{cover=new Set((r.tickets||[]).flatMap(t=>t.parts.flatMap(([ns])=>ns))).size}catch(e){}
-   if(r.outcome===0&&net<0)return L('bad','È uscito lo zero: '+sg(net)+'. È la casella con cui il banco guadagna su tutti.','edge');
-   if(net>0)return L('good','Esce il '+num+'. Il tavolo dice «'+eur(r.returned)+'», ma '+eur(r.stake)+' erano già tuoi: guadagno vero '+sg(net)+'. Dall’inizio sei a '+sg(tot)+'.','gross');
-   if(net===0)return L('calm','Esce il '+num+'. Pari e patta: hai rigirato '+eur(r.stake)+' senza guadagnare nulla.','churn');
+   if(r.outcome===0&&net<0)return L('bad',lost,'È uscito lo zero. Con lo zero perdono quasi tutte le puntate: è la casella con cui il banco guadagna.','edge');
+   if(net>0)return L('good',won,num+'Il tavolo scrive «'+eur(r.returned)+'» perché ci mette dentro anche la tua puntata. '+sofar,'gross');
+   if(net===0)return L('calm','Né vinto né perso',num+'Ti torna esattamente quello che avevi puntato.','churn');
    const v=[
-    cover?'Esce il '+num+': '+sg(net)+'. Coprivi '+cover+' numeri su 37, quindi '+(37-cover)+' volte su 37 finisce così.':null,
-    'Esce il '+num+': '+sg(net)+'. Su ogni euro che metti qui il banco si tiene in media 2,7 centesimi, qualunque numero scegli.',
-    'Esce il '+num+': '+sg(net)+'. In '+n+' giri hai puntato '+eur(staked)+' e te ne sono tornati '+eur(back)+'.',
-    'Esce il '+num+': '+sg(net)+'. La pallina non ricorda niente: il prossimo giro riparte da capo.'
-   ].filter(Boolean);
-   return L('bad',v[n%v.length],['cover','edge','churn','memory'][(cover?0:1)+n%v.length]||'edge');
+    cover?num+'Avevi coperto '+cover+' numeri su 37: vuol dire che perdi '+(37-cover)+' volte su 37.':null,
+    num+'Su ogni 100 € puntati alla roulette il banco se ne tiene in media 2,70, qualunque puntata tu scelga.',
+    num+'Finora hai puntato '+eur(staked)+' e ti sono tornati '+eur(back)+'. '+sofar,
+    num+'Il prossimo giro non dipende da questo: ogni numero ha sempre 1 probabilità su 37.'
+   ],m=['cover','edge','churn','memory'];
+   let i=n%v.length;while(!v[i])i=(i+1)%v.length;
+   return L('bad',lost,v[i],m[i]);
   }
-  if(k==='blackjack'&&Number.isFinite(r.choiceCost)&&r.choiceCost>=1)return L(net>0?'good':'bad',(net>0?'Mano vinta, '+sg(net):net<0?'Mano persa, '+sg(net):'Mano pari')+'. Ma le tue scelte in questa mano costano in media '+eur(r.choiceCost)+' rispetto alla mossa migliore.','choice');
-  if((k==='slot'||k==='video')&&net<0&&(r.near||r.fringe||(k==='slot'&&r.outcome?.[0]===r.outcome?.[1])))return L('bad',sg(net)+'. Sembrava a un passo dal premio? Per la slot è un giro perso identico a tutti gli altri.','near');
+  if(k==='blackjack'&&Number.isFinite(r.choiceCost)&&r.choiceCost>=1)return L(net>0?'good':'bad',net>0?won:net<0?lost:'Mano pari','Con la mossa migliore, in mani come questa avresti in media '+eur(r.choiceCost)+' in più. Giocare a istinto costa.','choice');
+  if(slotty&&net<0&&(r.near||r.fringe||(k==='slot'&&r.outcome?.[0]===r.outcome?.[1])))return L('bad',lost,'Sembrava quasi fatta? Un «quasi» vale zero. Il prossimo giro riparte da capo, con le stesse probabilità di prima.','near');
   if(net>0){
-   if(tot<0)return L('good',sg(net)+' su questa giocata. Ma dall’inizio sei ancora a '+sg(tot)+'.','win');
-   return L('good',sg(net)+'. Adesso sei sopra di '+eur(tot)+': è il momento in cui il gioco conta di riprenderseli.','win');
+   if(tot<0)return L('good',won,'Però d'+sofar.slice(1)+' Una vincita si ricorda, le perdite di prima no.','win');
+   return L('good',won,'Ora sei sopra di '+eur(tot)+'. Se continui a giocare, in media il gioco se li riprende: è fatto per questo.','win');
   }
-  if(net===0)return L('calm','Pari: ti torna la puntata. Hai rigirato '+eur(r.stake)+' senza guadagnare nulla.','churn');
-  const unit=k==='slot'||k==='video'?'giri':k==='blackjack'||k==='baccarat'||k==='poker'?'mani':'giocate';
+  if(net===0)return L('calm','Né vinto né perso','Ti torna esattamente quello che avevi puntato.','churn');
+  const unit=slotty?'giri':k==='blackjack'||k==='baccarat'||k==='poker'?'mani':'giocate';
   const v=[
-   sg(net)+'. In '+n+' '+unit+' hai puntato '+eur(staked)+' e te ne sono tornati '+eur(back)+'.',
-   rate?sg(net)+'. Ogni giocata da '+eur(r.stake)+' qui costa in media '+(r.stake*rate<1?'meno di 1 centesimo':eur(Math.round(r.stake*rate)))+': è la parte che il banco si tiene sempre.':null,
-   sg(net)+'. Dall’inizio sei a '+sg(tot)+'. Il prossimo giro non lo sa e non ti deve niente.',
-   n>=5&&ms>60000&&rate?sg(net)+'. A questo ritmo sono circa '+perHour+' '+unit+' l’ora: in media '+eur(Math.round(staked/n*rate*perHour))+' persi ogni ora.':null
+   'Finora hai puntato '+eur(staked)+' in tutto e ti sono tornati '+eur(back)+'. '+sofar,
+   rate?'Su ogni 100 € puntati a questo gioco, il banco se ne tiene in media '+(rate*100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+'. Sempre, a ogni giocata.':null,
+   sofar+' Il gioco non «deve» ridarteli: ogni giocata è slegata da quelle di prima.',
+   n>=5&&ms>60000&&rate?'Stai facendo circa '+perHour+' '+unit+' l’ora. A questo ritmo si perdono in media '+eur(Math.round(staked/n*rate*perHour))+' ogni ora.':null
   ],m=['churn','edge','memory','pace'];
   let i=n%v.length;while(!v[i])i=(i+1)%v.length;
-  return L('bad',v[i],m[i]);
+  return L('bad',lost,v[i],m[i]);
  }
  function linePill(c){
-  return '<div class="gg-line gg-'+c.tone+'" role="status"><i aria-hidden="true"></i><p>'+esc(c.text)+'</p><button type="button" data-act="gg-why" aria-label="Perché? Approfondisci">Perché?</button></div>';
+  return '<div class="gg-line gg-'+c.tone+'" role="status"><i aria-hidden="true"></i><p><b>'+esc(c.head)+'</b>'+esc(c.text)+'</p><button type="button" data-act="gg-why" aria-label="Perché? Approfondisci">Perché?</button></div>';
  }
  function attach(k){
   if(!Theatre.active()||tour||!s.labSession){return}
@@ -173,7 +179,7 @@ const Guide=(()=>{
   if(k==='slot'&&typeof SlotLive!=='undefined'&&SlotLive.busy()>0){clearTimeout(retry);retry=setTimeout(()=>{if(page===k)attach(k)},SlotLive.busy()+60);return}
   lastEval=r.id;
   const x=Theatre.xray();
-  if(x&&typeof Controvoce!=='undefined'){let big=null;try{big=Controvoce.callout(k,LiveLab.visibleLedger(ledger()))}catch(e){}if(big){hide();return}}
+  if(x){hide();return}
   if(!x&&rows.length>=3&&rows.length-lastTipRow>=GAP_ROUNDS&&Date.now()-lastTipAt>=GAP_MS){
    const t=pick(k,rows);
    if(t){const c=t.make(r,k,rows);c.id=t.id;const n=Object.keys(s.tipsSeen||{}).length+1;c.kicker='Trucco '+n+' di '+TIPS.length;
@@ -181,7 +187,7 @@ const Guide=(()=>{
   }
   if(document.querySelector('#gg-coach .gg-tip')&&Date.now()-lastTipAt<5000)return;
   const c=narrate(k,r,rows);if(!c)return;
-  current={head:'Perché?',body:c.text,more:MORE[c.more]||MORE.edge};
+  current={head:'Perché?',body:c.head+'. '+c.text,more:MORE[c.more]||MORE.edge};
   const el=coach();el.innerHTML=linePill(c);el.classList.add('on');
   clearTimeout(hideTimer);const arm=()=>{clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(!el.matches(':hover'))hide();else arm()},LINE_SHOW)};arm();
  }

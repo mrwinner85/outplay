@@ -43,10 +43,10 @@ const Controvoce=(()=>{
   if(lossRun>=5)return {tone:'alarm',kicker:lossRun+' perdite di fila',head:'Il prossimo giro non “deve” pagare.',body:'Hai perso '+eur(rows.slice(-lossRun).reduce((a,x)=>a+x.stake-x.returned,0))+' in queste '+lossRun+' giocate. La voglia di recuperare è il motore della rincorsa.'};
   const at=s.labSession.at,tm=x=>Math.floor(((x?.time||0)-at)/600000);
   if(p&&tm(r)>tm(p)&&tm(r)>0)return {tone:'calm',kicker:'Orologio',head:'Sei al tavolo da '+tm(r)*10+' minuti.',body:'Nei casinò non ci sono orologi né finestre, e online il giro dopo parte da solo. In questo tempo hai puntato '+eur(staked)+' e il bilancio è '+signedEur(net)+'.'};
-  if(rows.length%20===0)return {tone:'calm',kicker:rows.length+' giocate',head:'Hai puntato '+eur(staked)+'. Ne sono tornati '+eur(staked+net)+'.',body:'Non hai messo '+eur(staked)+' sul tavolo: hai rigirato più volte gli stessi soldi. A ogni giro il banco ne trattiene una parte.'};
+  if(rows.length%20===0)return net<0?{tone:'alarm',kicker:rows.length+' giocate',head:'Hai puntato '+eur(staked)+'. Te ne sono tornati '+eur(staked+net)+'.',body:'La differenza, '+eur(-net)+', è rimasta al banco. Più giochi, più questa cifra cresce.'}:{tone:'calm',kicker:rows.length+' giocate',head:'Per ora sei sopra di '+eur(net)+'.',body:'Il banco conta sul fatto che continui: a ogni giocata si riprende in media un pezzetto.'};
   return null;
  }
- function render(k,l){
+ function pop(k,l){
   if(!s.labSession)return '';
   const rows=rowsOf(l,s.labSession.id),r=rows.at(-1);
   let pop='';
@@ -61,7 +61,8 @@ const Controvoce=(()=>{
     }
    }
   }
-  return '<div class="cv-layer">'+hud(k,l)+pop+'</div>';
+  return pop;
  }
- return {render,callout};
+ const render=(k,l)=>'<div class="cv-layer">'+hud(k,l)+pop(k,l)+'</div>';
+ return {render,callout,pop};
 })();

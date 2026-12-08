@@ -94,6 +94,6 @@ document.addEventListener('submit',async e=>{
 
 
 const LOW_CREDIT=500;
-function lowCredit(l){let need=LOW_CREDIT;try{need=Math.max(need,page==='video'&&typeof AuroraRoom!=='undefined'?AuroraRoom.selected(l):(stakes[page]||0))}catch(_){}return balance(l)<need}
+function lowCredit(l){let need=LOW_CREDIT;try{need=Math.max(need,page==='video'&&typeof AuroraRoom!=='undefined'?AuroraRoom.selected(l):page==='pioggia'?PioggiaRoom.selected():(stakes[page]||0))}catch(_){}return balance(l)<need}
 async function doRefill(emotion){await withLedger(()=>{const l=ledger();if(!s.adult||!lowCredit(l))return;l.credits=[...(l.credits||[]),{date:day(),at:Date.now(),amount:10000,emotion}];persist(l);log('refill','Ricarica virtuale di 100 €',emotion,{game:page})});closeModal();draw()}
 const REFILL_FEEL=['Voglio rifarmi','Sono nervoso','Mi sto annoiando','Sono curioso','Tutto tranquillo'];

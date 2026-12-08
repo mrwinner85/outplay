@@ -37,6 +37,7 @@ function experimentPath(cfg){
     }
     back=gross*stake/unit;break;
    }
+   case 'pioggia':back=Math.round(stake*Pioggia.play(Pioggia.seed(),{rec:false}).x);break;
    case 'slot':back=Physics.slotSpin(stake).returned;break;
    case 'baccarat':back=Tables.baccarat(stake,cfg.bet,shoe).returned;break;
    case 'blackjack':{

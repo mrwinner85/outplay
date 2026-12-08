@@ -190,3 +190,8 @@
  .ev-tablewrap{left:auto;right:16px;transform:none;width:min(820px,calc((100cqw - clamp(200px,21cqw,240px) - 50px) * .92))}
  .ev[data-phase=closed] .ev-tablewrap{transform:translateY(30%) scale(.9)}
 }
+/* automatic roulette: no dealer, the wheel is the stage */
+.pr-auto .ev-slot,.pr-auto .ev-caption,.pr-auto .pr-set{display:none!important}
+.pr-auto{background:#03060d url(media/roulette-auto.webp) center top/cover}
+.pr-auto .ev-live{background:#1d6bff}
+@media (max-width:620px){.pr-auto.ev .ev-lens{top:78px;height:calc(44% - 96px)}}

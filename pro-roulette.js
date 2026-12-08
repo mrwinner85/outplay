@@ -1,6 +1,7 @@
 'use strict';
 const ProRoulette=(()=>{
- const WINDOW=15000,cameras={regia:'Regia',total:'Studio',top:'Dall’alto',ball:'Pallina'};
+ const autoMode=()=>s.rouletteVariant==='auto';
+ const WINDOW_LIVE=15000,WINDOW_AUTO=10000,cameras={regia:'Regia',total:'Studio',top:'Dall’alto',ball:'Pallina'};
  const panels={track:'Circuito e settori',stats:'Statistiche',chat:'Chat di sala',chips:'Fiche e puntata libera',bets:'Le tue puntate',board:'Tappeto completo',audio:'Audio di sala'};
  const symbols={
   track:'<rect x="2" y="6" width="20" height="12" rx="6"/><rect x="6" y="10" width="12" height="4" rx="2"/>',
@@ -100,6 +101,7 @@ const ProRoulette=(()=>{
   return '<div class="pr-bolts" aria-label="Moltiplicatori del giro">'+row.lightning.map(({n,extra})=>'<span>'+svg('switch')+'<b>'+n+'</b><small>'+(30+extra)+'×</small></span>').join('')+'</div>';
  }
  function angle(){
+  if(autoMode()){const sp=paidMotion||spectator;return sp&&(Date.now()-spinStart)/spinLength>=.55?'ball':'top'}
   if(camera!=='regia')return camera;
   const spin=paidMotion||spectator;if(!spin)return 'total';
   const p=(Date.now()-spinStart)/spinLength;
@@ -158,11 +160,11 @@ const ProRoulette=(()=>{
   const bolts=spin?.lightning||(win?.lightning)||null;
   const peers=r?stream(r):null;
   const feed=peers?.won?.length?peers.won.slice(0,3).map(p=>'<p><b>'+esc(p.name)+'</b> '+esc(p.bet)+' <strong>+'+value(p.returned)+'</strong></p>').join(''):'<p><b>Lia</b> buonasera a tutti 🍀</p><p><b>Marco_88</b> dai che stasera gira</p>';
-  return '<section class="pr-room playpanel ev '+(lightningEnabled()?'pr-electric ':'')+(xr()?'pr-blueprint':'')+'" data-pr-room data-camera="'+shot+'" data-phase="'+(open?'open':'closed')+'" data-dealer-pose="'+cue.pose+'" aria-label="Roulette Privé">'+
+  return '<section class="pr-room playpanel ev '+(autoMode()?'pr-auto ':'')+(lightningEnabled()?'pr-electric ':'')+(xr()?'pr-blueprint':'')+'" data-pr-room data-camera="'+shot+'" data-phase="'+(open?'open':'closed')+'" data-dealer-pose="'+cue.pose+'" aria-label="Roulette Privé">'+
    '<div class="ev-slot" data-ev-slot></div><div class="ev-shade" aria-hidden="true"></div>'+
    '<div class="pr-lens ev-lens">'+RouletteRender.markup(drawRow,shot)+'</div>'+
-   '<div class="ev-head"><div class="ev-title"><span class="ev-live"><i></i>LIVE</span><h2>OUTPLAY <em>Roulette</em></h2><small>Puntate 0,10 – 500 · Tavolo 07</small></div>'+
-    '<div class="ev-headtools"><button class="pr-variant ev-pill" data-act="rvariant:'+(lightningEnabled()?'classic':'light')+'" aria-pressed="'+lightningEnabled()+'"'+disabled(!open||ticket.length)+'>'+svg('switch')+(lightningEnabled()?'Fulmini attivi':'Fulmini')+'</button><span class="ev-pill">'+svg('users')+' '+(180+((rows.length*7)%40))+'</span><button class="ev-pill" data-act="pr-camera" aria-label="Cambia inquadratura">'+svg('camera')+'</button></div></div>'+
+   '<div class="ev-head"><div class="ev-title"><span class="ev-live"><i></i>'+(autoMode()?'AUTO':'LIVE')+'</span><h2>OUTPLAY <em>Roulette'+(autoMode()?' Auto':lightningEnabled()?' Fulmini':'')+'</em></h2><small>'+(autoMode()?'Senza croupier · un giro ogni 30 secondi · 24 ore su 24':'Puntate 0,10 – 500 · Tavolo 07')+'</small></div>'+
+    '<div class="ev-headtools">'+(autoMode()?'':'<button class="pr-variant ev-pill" data-act="rvariant:'+(lightningEnabled()?'classic':'light')+'" aria-pressed="'+lightningEnabled()+'"'+disabled(!open||ticket.length)+'>'+svg('switch')+(lightningEnabled()?'Fulmini attivi':'Fulmini')+'</button>')+'<span class="ev-pill">'+svg('users')+' '+(180+((rows.length*7)%40))+'</span>'+(autoMode()?'':'<button class="ev-pill" data-act="pr-camera" aria-label="Cambia inquadratura">'+svg('camera')+'</button>')+'</div></div>'+
    '<button type="button" class="ev-chat" data-act="pr-panel:chat" aria-label="Apri la chat del tavolo">'+feed+'</button>'+
    '<div class="pr-subtitle ev-caption" role="status" aria-live="polite" aria-atomic="true"><span data-pr-caption>'+esc(cue.text)+'</span></div>'+
    bars(spin)+showReceipt(win)+
@@ -175,7 +177,7 @@ const ProRoulette=(()=>{
    EvoRoulette.history(rows)+drawer(l)+'</section>';
  }
  function openWindow(){
-  deadline=Date.now()+WINDOW;
+  deadline=Date.now()+(autoMode()?WINDOW_AUTO:WINDOW_LIVE);
   LiveLab.openWindow(deadline);
  }
  function remember(){if(page==='roulette'){undoStack.push({slip:ticket.slice(),phase:ticketPhase});if(undoStack.length>100)undoStack.shift()}}
@@ -207,7 +209,7 @@ const ProRoulette=(()=>{
    clock.dataset.state=phase;clock.querySelector('strong').textContent=phase==='closed'?'NIENTE PIÙ PUNTATE':phase==='last'?'ULTIME PUNTATE':'FATE IL VOSTRO GIOCO';
   }
   clock.querySelector('[data-pr-seconds]').textContent=phase==='closed'?'':String(Math.ceil(left/1000));
-  clock.style.setProperty('--pr-time',String(left/WINDOW));
+  clock.style.setProperty('--pr-time',String(left/(autoMode()?WINDOW_AUTO:WINDOW_LIVE)));
  }
  function closeWindow(root){
   if(closing||moving())return;

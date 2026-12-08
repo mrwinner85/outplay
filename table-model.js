@@ -90,6 +90,7 @@ function rateFor(r){
  const u=r.unit||r.stake||100;
  switch(r.game){
  case 'video':return auroraRate(u);
+ case 'pioggia':return r.buy?Pioggia.BUY_RATE:Pioggia.RATE;
  case 'roulette':return 1/37;
  case 'slot':return Physics.slotRate(u);
  case 'baccarat':{const p=.446246609344,b=.458597422633,t=1-p-b;return 1-({player:2*p+t,bank:b*Math.round(1.95*u)/u+t,tie:9*t}[r.bet||'player'])}
@@ -103,7 +104,7 @@ function rateFor(r){
  return null;
 }
 const pct=n=>(100*n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
-function rateBasis(k){return ({orbita:'24 spicchi equiprobabili. I tre portelli del bonus hanno lo stesso rendimento atteso.',video:'Lungo periodo a posta costante, inclusi giri gratis, jackpot e arrotondamenti.',poker:'Cambio ottimale per ciascuna mano, con scala reale pagata 250×.',blackjack:'Sei mazzi, banco fermo su 17 morbido, controllo del naturale, raddoppio iniziale e nessuna divisione. Margine per posta iniziale, con le migliori decisioni consentite.',baccarat:'Il riferimento usa il lato con il ritorno più alto alla posta indicata, inclusi gli arrotondamenti.',sport:'Prima del calcio d’inizio, scegliendo fra risultato e cash-out al valore atteso migliore tra quelli disponibili.'})[k]||'Media teorica sulla posta selezionata.'}
+function rateBasis(k){return ({pioggia:'Misurato su 6 milioni di giri simulati, cascate, sfere e giri gratis inclusi.',orbita:'24 spicchi equiprobabili. I tre portelli del bonus hanno lo stesso rendimento atteso.',video:'Lungo periodo a posta costante, inclusi giri gratis, jackpot e arrotondamenti.',poker:'Cambio ottimale per ciascuna mano, con scala reale pagata 250×.',blackjack:'Sei mazzi, banco fermo su 17 morbido, controllo del naturale, raddoppio iniziale e nessuna divisione. Margine per posta iniziale, con le migliori decisioni consentite.',baccarat:'Il riferimento usa il lato con il ritorno più alto alla posta indicata, inclusi gli arrotondamenti.',sport:'Prima del calcio d’inizio, scegliendo fra risultato e cash-out al valore atteso migliore tra quelli disponibili.'})[k]||'Media teorica sulla posta selezionata.'}
 function openingPost(row){
  if(!row?.stake)return 0;
  if(row.game==='blackjack')return row.unit||(row.outcome?.actions?.includes('double')?row.stake/2:row.stake);

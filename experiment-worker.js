@@ -1,5 +1,5 @@
 'use strict';
-importScripts('maths.js','table-engine.js','draw-math.js','bj-strategy.js','poker-strategy.js','table-model.js','experiment-model.js');
+importScripts('maths.js','pioggia-model.js','table-engine.js','draw-math.js','bj-strategy.js','poker-strategy.js','table-model.js','experiment-model.js');
 self.onmessage=({data:cfg})=>{
  try{
   const single=experimentPath(cfg),paths=[];

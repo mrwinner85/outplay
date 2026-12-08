@@ -41,3 +41,5 @@
 .gg-line button{flex:none;color:#ff9a6b;font-weight:700;font-size:.8rem;padding:4px 6px;border-radius:8px}
 .gg-line button:hover{background:#ffffff14}
 @media(max-width:640px){#gg-coach{left:8px;right:8px;top:64px;bottom:auto}.gg-line p{font-size:.84rem}}
+.gg-line p b{display:block;font-size:1.02rem;line-height:1.25;margin-bottom:2px;color:#ff9a7a}
+.gg-line.gg-good p b{color:#7fe0a4}.gg-line.gg-calm p b{color:#e9cf9d}

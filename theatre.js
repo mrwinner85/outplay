@@ -19,7 +19,7 @@ const Theatre=(()=>{
   const observed=last?LiveLab.note(last):'Ora vedi quanto vale una fiche, il tempo trascorso e il costo delle tue scelte.';
   const fringe=k==='video'&&last?.fringe?'<p class="th-evidence">'+esc(AuroraRoom.fringeNote(last))+'</p>':'';
   const actual=last?'<div class="th-last '+(loss?'th-loss':'')+'"><small>'+ (loss?'Perdita travestita da vincita':'Ultima giocata')+'</small><strong>'+signed(last.returned-last.stake)+'</strong><span>Posta '+money(last.stake)+' · Accredito '+money(last.returned)+'</span></div>':'';
-  return '<div role="complementary" aria-label="Smontaggio" id="smontaggio" tabindex="-1" class="th-analysis '+(expanded?'th-open':'')+'"><button type="button" data-act="th-panel" class="th-panelhandle" aria-expanded="'+expanded+'"><span>'+icon('scan')+' Controvoce</span><span class="th-quickcontext"><time id="th-compact-clock">'+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</time> · 1 fiche = 1 €</span><small>'+ (expanded?'Riduci':'Dettagli')+ '</small></button>'+LiveLab.paceReadout(stats)+'<p class="th-mobile-note">'+esc(observed)+'</p><div class="th-sheet">'+(typeof Darkside!=='undefined'?Darkside.truth(k,l.rows.filter(r=>r.session===s.labSession.id),stats,optimalRate(ref)):'')+'<div class="th-sectionhead"><small>Raggi X</small><h2>Ultima giocata</h2></div><p id="observation">'+esc(observed)+'</p>'+actual+fringe+'<details class="dk-numbers"><summary>Tutti i numeri della sessione</summary>'+
+  return '<div role="complementary" aria-label="Smontaggio" id="smontaggio" tabindex="-1" class="th-analysis '+(expanded?'th-open':'')+'"><button type="button" data-act="th-panel" class="th-panelhandle" aria-expanded="'+expanded+'"><span>'+icon('scan')+' Dove porta questo tavolo</span><span class="th-quickcontext"><time id="th-compact-clock">'+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</time> · 1 fiche = 1 €</span><small>'+ (expanded?'Riduci':'Dettagli')+ '</small></button><div class="th-sheet">'+XLens.future(k,l.rows.filter(r=>r.session===s.labSession.id),stats,optimalRate(ref))+'<div class="th-sectionhead"><small>Raggi X</small><h2>Ultima giocata</h2></div><p id="observation">'+esc(observed)+'</p>'+actual+fringe+'<details class="dk-numbers"><summary>Tutti i numeri della sessione</summary>'+
    '<div class="th-readouts">'+line('Una fiche','1,00 €')+line('Ora reale','<time id="lc-clock">'+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</time>')+line('Tempo al tavolo','<span id="th-elapsed">'+stats.minutes+' min</span>')+line('Puntato',money(stats.stake))+line('Perdita attesa nella sessione',stats.expected)+line('Margine con strategia ottimale','<span class="current-edge">'+pct(optimalRate(ref))+'</span>')+line('Costo delle tue scelte',stats.choiceCost)+'</div><p class="th-basis">'+rateBasis(k)+'</p></details>'+
    (k==='roulette'?'<details class="th-detail"><summary>Timer e feed completo</summary><p>Il conto alla rovescia accorcia il tempo per decidere. '+esc(last?.signals?.find(x=>x.id==='timer')?.text||'Gli aumenti negli ultimi tre secondi si contano sui tuoi giri a tempo.')+'</p>'+LiveLab.feed(last)+'</details>'+RevealBook.comparison(l,s.labSession.id):'')+
    RevealBook.panel(l,s.labSession.id)+'<div class="th-links">'+(last?btn('Dettaglio della giocata','report:'+last.id,'ghost'):'')+btn('Accelera il tempo','accelerate','ghost')+btn('Replay smontato','lc-replay','ghost')+btn('Trucchi smontati','lc-collection','ghost')+btn('Concludi la sessione','exitgame','ghost')+'</div>'+(s.chapter?'<details><summary>Le tue tappe</summary>'+chapters.slice(0,s.chapter).map(c=>'<p>'+esc(c[3])+'</p>').join('')+'</details>':'')+'</div></div>';
@@ -28,13 +28,13 @@ const Theatre=(()=>{
   const session=s.labSession;
   if(activeId!==session.id){activeId=session.id;expanded=false}
   const l=ledger(),visible=LiveLab.visibleLedger(l);
-  const table=k==='roulette'?ProRoulette.render(l):k==='video'?AuroraRoom.render(l):k==='blackjack'&&typeof BjLive!=='undefined'?BjLive.render(l):k==='slot'&&typeof SlotLive!=='undefined'?SlotLive.render(l):LoungeGames.render(k,l);
+  const table=k==='roulette'?ProRoulette.render(l):k==='video'?AuroraRoom.render(l):k==='blackjack'&&typeof BjLive!=='undefined'?BjLive.render(l):k==='slot'&&typeof SlotLive!=='undefined'?SlotLive.render(l):k==='pioggia'?PioggiaRoom.render(l):LoungeGames.render(k,l);
   const poor=typeof lowCredit==='function'?lowCredit(l):balance(l)<=0;
   const credit=poor?'<div class="th-credit"><b>'+ (balance(l)>0?'Saldo quasi finito':reservedStakes(l)?'Credito impegnato':'Saldo esaurito')+'</b>'+btn('Ricarica fiche','refill','ghost')+'</div>':'';
   const guide=xray()&&s.liveTour?.session===session.id&&s.liveTour.step&&!s.liveTour.done&&!s.liveTour.skip?LiveLab.tourCard():'';
-  return '<section class="theatre th-'+k+(xray()?' th-xray':' th-sala')+'" aria-label="'+esc(gameNames[k])+'">'+head()+'<div class="th-body"><div class="th-play">'+credit+table+(xray()&&typeof Controvoce!=='undefined'?Controvoce.render(k,visible):'')+'</div>'+(xray()?explanation(k,visible,sessionStats(visible)):'')+'</div>'+(guide?'<div class="th-tour">'+guide+'</div>':'')+'</section>';
+  return '<section class="theatre th-'+k+(xray()?' th-xray':' th-sala')+'" aria-label="'+esc(gameNames[k])+'">'+head()+'<div class="th-body"><div class="th-play">'+credit+table+(xray()?XLens.stage(k,visible):'')+'</div>'+(xray()?explanation(k,visible,sessionStats(visible)):'')+'</div>'+(guide?'<div class="th-tour">'+guide+'</div>':'')+'</section>';
  }
- function stopAuto(){if(typeof AuroraRoom!=='undefined')AuroraRoom.stop();if(typeof AutoPlay!=='undefined')AutoPlay.stop()}
+ function stopAuto(){if(typeof PioggiaRoom!=='undefined')PioggiaRoom.stop();if(typeof AuroraRoom!=='undefined')AuroraRoom.stop();if(typeof AutoPlay!=='undefined')AutoPlay.stop()}
  function enterPhase(to){
   if(!active()||!s.labSession||to===phase())return;
   stopAuto();clearRoundNotice();LiveStage.stopSpeech();
@@ -50,7 +50,7 @@ const Theatre=(()=>{
   if(typeof Darkside!=='undefined')Darkside.sync();
   if(!active()){
    if(lastGame==='video')AuroraRoom.leave();if(lastGame==='roulette')ProRoulette.leave();
-   lastGame='';activeId='';return;
+   lastGame='';activeId='';XLens.attach();return;
   }
   if(lastGame==='video'&&page!=='video')AuroraRoom.leave();
   if(lastGame==='roulette'&&page!=='roulette')ProRoulette.leave();
@@ -59,10 +59,12 @@ const Theatre=(()=>{
   if(page==='video')AuroraRoom.attach();
   if(page==='blackjack'&&typeof BjLive!=='undefined')BjLive.attach();
   if(page==='slot'&&typeof SlotLive!=='undefined')SlotLive.attach();
+  if(page==='pioggia')PioggiaRoom.attach();
   if(s.liveTour?.session===s.labSession.id)LiveLab.afterDraw();
   if(typeof Checkin!=='undefined'&&Checkin.needsEntry()&&!document.getElementById('dialog').open)setTimeout(()=>{if(Checkin.needsEntry()&&!document.getElementById('dialog').open)Checkin.entry()},350);
   else if(typeof Guide!=='undefined')Guide.attach(page);
   if(typeof AutoPlay!=='undefined')AutoPlay.tick(page);
+  XLens.attach();
  }
  function menu(){
   const screen=!!document.fullscreenEnabled||!!document.documentElement?.webkitRequestFullscreen;
@@ -86,14 +88,18 @@ const Theatre=(()=>{
   if(page==='video'&&typeof AuroraRoom!=='undefined')AuroraRoom.leave();
   if(page==='roulette'&&typeof ProRoulette!=='undefined')ProRoulette.leave();
   if(typeof SlotLive!=='undefined')SlotLive.leave();
+  if(typeof PioggiaRoom!=='undefined')PioggiaRoom.leave();
   if(typeof Guide!=='undefined'){Guide.hide();Guide.end()}
   if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();
  }
  function action(a,v){
   if(!active())return false;
-  if(a==='lc-xray'){enterPhase(xray()?'sala':'xray');return true}
+  if(a==='lc-xray'){XLens.reset();enterPhase(xray()?'sala':'xray');return true}
+  if(XLens.action(a,v))return true;
   if(a==='th-panel'||a==='showstats'){expanded=!expanded;draw();return true}
   if(a==='th-menu'){menu();return true}
+  if(a==='rules'&&v==='pioggia'){PioggiaRoom.rules();return true}
+  if(page==='pioggia'&&PioggiaRoom.action(a,v))return true;
   if(a==='rules'&&!xray()&&v!=='video'&&v!=='roulette'&&LoungeGames.rules(v))return true;
   if(a==='th-bonus'){bonusOffer();return true}
   if(a==='th-haptic'||a==='th-voice'){

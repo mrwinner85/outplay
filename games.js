@@ -5,9 +5,10 @@ const extraGames={
  lotto:['OUTPLAY Lotto rapido','Variante didattica · 1 numero','Scegli un numero da 1 a 90. Il simulatore estrae 20 numeri distinti. Un centro restituisce quattro volte la posta.'],
  poker:['OUTPLAY Videopoker','5 carte · un cambio','Trattieni le carte che desideri e cambia le altre una volta. Ritorno lordo in multipli della posta: coppia di fanti o superiore 1, doppia coppia 2, tris 3, scala 4, colore 6, full 9, poker 25, scala colore 50, scala reale 250.'],
  sport:['OUTPLAY Partita live','Evento immaginario · cash-out','Scegli chi vincerà. Le quote decimali incorporano un margine. Durante la partita puoi accettare il cash-out proposto o aspettare il risultato.'],
+ pioggia:['OUTPLAY Pioggia d’Oro','Video slot · 6×5 · paga ovunque','Griglia 6×5: almeno 8 simboli uguali pagano ovunque si trovino. I simboli vincenti esplodono e ne cadono di nuovi. Le sfere moltiplicano la vincita. Con 4 Soli partono 10 giri gratis con moltiplicatore crescente.'],
  orbita:['OUTPLAY Orbita','Game show · round bonus','La ruota ha 24 spicchi di uguale ampiezza. Quattordici pagano zero, sei restituiscono la posta, tre pagano il triplo e uno apre i portelli. Nel bonus scegli un portello senza puntare di nuovo. I premi lordi 3×, 7× e 14× sono mescolati a ogni bonus.']
 };
-function extraCatalog(){return '<section class="cataloghead"><h2>Altri tavoli</h2></section><div class="new-catalog">'+'<button class="cab-tile cab-slot" data-act="table:slot"><span aria-hidden="true"><i class="mini-card">7</i><i class="mini-card">7</i><i class="mini-card">7</i></span><small>Rulli · 1 linea</small><strong>OUTPLAY Luna d’Oro</strong></button>'+Object.entries(extraGames).map(([k,[name,sub]],i)=>k==='video'?'':'<button class="cab-tile cab-'+k+'" data-act="table:'+k+'"><span aria-hidden="true">'+[jewel(0)+jewel(1)+jewel(4),'<i class="mini-foil"></i>','<i class="mini-ball">20</i>','<i class="mini-card">A♠</i>','<i class="mini-field"></i>','<i class="orbit-mini"></i>'][i]+'</span><small>'+sub+'</small><strong>'+name+'</strong></button>').join('')+'</div>'}
+function extraCatalog(){return '<section class="cataloghead"><h2>Altri tavoli</h2></section><div class="new-catalog">'+Object.entries(extraGames).map(([k,[name,sub]],i)=>k==='video'||k==='pioggia'?'':'<button class="cab-tile cab-'+k+'" data-act="table:'+k+'"><span aria-hidden="true">'+({video:jewel(0)+jewel(1)+jewel(4),scratch:'<i class="mini-foil"></i>',lotto:'<i class="mini-ball">20</i>',poker:'<i class="mini-card">A♠</i>',sport:'<i class="mini-field"></i>',orbita:'<i class="orbit-mini"></i>'})[k]+'</span><small>'+sub+'</small><strong>'+name+'</strong></button>').join('')+'</div>'}
 function rateText(r){return 'Margine di riferimento '+pct(optimalRate(r))+'. '+rateBasis(r.game)}
 function extraBoard(k){
  const l=ledger(),open=l.openExtras[k],last=l.rows.filter(x=>x.game===k).at(-1);
@@ -23,6 +24,17 @@ function buildExtra(k,values,l){
  if(!unit||(!bonus&&unit>balance(l)))throw Error('La posta deve rientrare nel saldo disponibile.');
  const row={id:crypto.randomUUID(),game:k,time:Date.now(),date:day(),stake:bonus?0:unit,unit,session:s.labSession.id,returned:0};
  if(typeof Theatre!=='undefined')row.phase=Theatre.phase();
+ if(k==='pioggia'){
+  const buy=!!values.buy,cost=buy?unit*Pioggia.BUY:unit;
+  if(cost>balance(l))throw Error('Il saldo non basta per questa giocata.');
+  const seed=Pioggia.seed(),res=Pioggia.play(seed,{buy,rec:false});
+  Object.assign(row,{stake:cost,seed,buy,returned:Math.round(unit*res.x),bonus:!!res.free});
+  if(res.free)row.freeSpins=res.free.length;
+  row.near=res.near&&row.returned<cost;
+  row.summary=(buy?'Bonus acquistato':res.free?'Giri gratis':'Giro')+' · '+money(row.returned);
+  row.explanation=buy?'Hai pagato '+money(cost)+' per entrare subito nei giri gratis. In media questo bonus rende poco meno di quanto costa; due volte su tre rende meno.':res.free?'Quattro Soli: '+res.free.length+' giri gratis. Escono in media 1 volta ogni 316 giri e il loro valore è già compreso nel margine della slot.':row.returned>0&&row.returned<cost?'Sono tornati '+money(row.returned)+' su '+money(cost)+' puntati: la cascata festeggia, il saldo scende.':row.near?'Tre Soli su quattro. Il giro è perso come tutti gli altri: il prossimo riparte da zero.':'L’esito era deciso nell’istante in cui hai premuto. La caduta dei simboli è solo il modo di mostrarlo.';
+  row.reveal=row.explanation;return row;
+ }
  if(k==='orbita'){
   row.orbitSector=orbitDraw();
   if(orbitDial[row.orbitSector]==='bonus')return {...row,open:true,doors:orbitDoors()};
@@ -71,6 +83,8 @@ async function extraTransaction(mode,data={}){
   orbitTurning=(settled||opened).id;draw();
   const ms=matchMedia('(prefers-reduced-motion: reduce)').matches?35:1500;
   RoomSound.round('roulette',ms);await new Promise(resolve=>setTimeout(resolve,ms));orbitTurning=null;
+ }else if(settled?.game==='pioggia'){
+  const ms=PioggiaRoom.begin(settled);draw();await new Promise(done=>setTimeout(done,ms));
  }else if(settled?.game==='video'){
   const ms=typeof AuroraRoom!=='undefined'?AuroraRoom.begin(settled):1430;
   draw();RoomSound.round('slot',ms,typeof AuroraRoom!=='undefined'?AuroraRoom.stopTimes():undefined);await new Promise(done=>setTimeout(done,ms));
@@ -78,6 +92,7 @@ async function extraTransaction(mode,data={}){
  }catch(err){notify(err.message)}finally{
   inMotion=false;
   if(game==='video'&&typeof AuroraRoom!=='undefined')AuroraRoom.end(settled);
+  if(game==='pioggia')PioggiaRoom.end();
   draw();showRoundNotice(settled);
   if(settled?.returned&&page===settled.game&&s.labSession?.id===settled.session){
    if(settled.game==='video')RoomSound.payout('aurora',settled.returned>=settled.unit*10);

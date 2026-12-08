@@ -2,7 +2,7 @@
 const isCardGame=k=>k==='blackjack'||k==='baccarat';
 const sideNames={player:'Punto',bank:'Banco',tie:'Pareggio'};
 let ticket=[],ticketPhase=null,rouletteView='track',radius=2,side='player',groupType='split',amountText={},lobbyFilter='all';
-function lightningEnabled(){return !!s.labSession?.lightningMode}
+function lightningEnabled(){return s.rouletteVariant==='light'||(!!s.labSession?.lightningMode&&s.rouletteVariant!=='auto')}
 function behindSeat(){const id=s.labSession?.followSeat;return Object.hasOwn(Tables.seatNames,id)?id:''}
 function rememberTicket(){if(typeof ProRoulette!=='undefined')ProRoulette.remember()}
 function changedTicket(before){
@@ -31,13 +31,13 @@ function blackjackSeats(hand,last){
 function resetTables(){RoomSound.reset();selectedStack='';ticket=[];ticketPhase=null;amountText={};stakes={roulette:100,slot:200,blackjack:200,baccarat:200};side='player'}
 const linkBtn=(name,action,cls='ghost')=>btn(name,action,cls);
 function lobbyIntro(reason){
- const art=(k,tag,description)=>'<button class="salon-game '+k+'" data-act="table:'+k+'"><span class="salon-art"><img alt="" src="'+({roulette:'media/wheel-studio',slot:'media/slot-room',video:'media/aurora-temple'}[k]||'art/'+k)+'.webp"></span><span class="salon-info"><small>'+tag+'</small><strong>'+gameNames[k]+'</strong><span>'+description+'</span></span></button>';
+ const art=(k,tag,description,v)=>'<button class="salon-game '+k+(v?' salon-v-'+v:'')+'" data-act="'+(v?'rv:'+v:k==='roulette'?'rv:classic':'table:'+k)+'"><span class="salon-art"><img alt="" src="'+(v?'media/roulette-'+v:{roulette:'media/wheel-studio',slot:'media/slot-room',video:'media/aurora-temple',pioggia:'media/pioggia-bg'}[k]||'art/'+k)+'.webp"></span><span class="salon-info"><small>'+tag+'</small><strong>'+(v==='auto'?'OUTPLAY Roulette Auto':v==='light'?'OUTPLAY Roulette Fulmini':gameNames[k])+'</strong><span>'+description+'</span></span></button>';
  const chips=[['all','Tutti i giochi'],['cards','Carte'],['wheel','Roulette'],['reels','Slot']].map(([id,l])=>'<button data-act="filter:'+id+'" aria-pressed="'+(lobbyFilter===id)+'">'+l+'</button>').join('');
- const catalog=[['blackjack','cards','CARTE · 6 MAZZI','Carta, stai o raddoppia'],['video','reels','VIDEO SLOT · 5 RULLI','Linee, giri gratis e jackpot'],['baccarat','cards','CARTE · 8 MAZZI','Punto, Banco e Pareggio'],['roulette','wheel','RUOTA · ZERO SINGOLO','Pieni, combinazioni e settori']];
+ const catalog=[['blackjack','cards','CARTE · 6 MAZZI','Carta, stai o raddoppia'],['video','reels','VIDEO SLOT · 5 RULLI','Linee, giri gratis e jackpot'],['pioggia','reels','VIDEO SLOT · PAGA OVUNQUE','Cascate, moltiplicatori e compra bonus'],['baccarat','cards','CARTE · 8 MAZZI','Punto, Banco e Pareggio'],['roulette','wheel','LIVE · ZERO SINGOLO','Croupier dal vivo, pieni e settori'],['roulette','wheel','AUTOMATICA · 24 ORE','Senza croupier, un giro ogni 30 secondi','auto'],['roulette','wheel','LIVE · MOLTIPLICATORI','Numeri fortunati fino a 500×','light'],['slot','reels','SLOT CLASSICA · 3 RULLI','Respin e giri gratis']];
  return '<div class="salon-intro"><div><div class="kicker">OUTPLAY / LABORATORIO</div><h1>La sala giochi<span>.</span></h1></div>'+badge(ic('lock')+' Solo denaro virtuale')+'</div>'+
  (reason?'<div class="blockedline">'+ic('shield')+' '+esc(reason)+'</div>':'')+
- '<section class="featuretable"><div class="featureart"></div><div class="featurecopy"><div class="featuremark">♢ &nbsp; TAVOLO EUROPEO</div><h2>OUTPLAY <em>Roulette</em></h2><p>Componi la puntata sul panno o scegli un settore sul circuito della ruota.</p>'+btn('Entra al tavolo','table:roulette','goldbtn')+'</div></section>'+
- '<div class="cataloghead"><h2>I tavoli</h2><div class="catalogfilters">'+chips+'</div></div><div class="salon-catalog">'+catalog.filter(x=>lobbyFilter==='all'||x[1]===lobbyFilter).map(([k,,tag,d])=>art(k,tag,d)).join('')+'</div>';
+ '<section class="featuretable"><div class="featureart"></div><div class="featurecopy"><div class="featuremark">♢ &nbsp; TAVOLO EUROPEO</div><h2>OUTPLAY <em>Roulette</em></h2><p>Componi la puntata sul panno o scegli un settore sul circuito della ruota.</p>'+btn('Entra al tavolo','rv:classic','goldbtn')+'</div></section>'+
+ '<div class="cataloghead"><h2>I tavoli</h2><div class="catalogfilters">'+chips+'</div></div><div class="salon-catalog">'+catalog.filter(x=>lobbyFilter==='all'||x[1]===lobbyFilter).map(([k,,tag,d,v])=>art(k,tag,d,v)).join('')+'</div>';
 }
 function rouletteExplanation(r){
  const ns=new Set(r.tickets.flatMap(t=>t.parts.flatMap(([numbers])=>numbers)));
@@ -268,10 +268,11 @@ async function transact(action,token){
 }
 function tableAction(a,v){
  switch(a){
- case 'rvariant':if(page==='roulette'&&s.labSession&&!inMotion&&!ticket.length){s.labSession.lightningMode=v==='light';save();draw()}return true;
+ case 'rvariant':if(page==='roulette'&&s.labSession&&!inMotion&&!ticket.length){s.labSession.lightningMode=v==='light';s.rouletteVariant=v==='light'?'light':'classic';save();draw()}return true;
  case 'bjseat':if(page==='blackjack'&&s.labSession&&!inMotion&&!ledger().hand&&(v==='main'||Object.hasOwn(Tables.seatNames,v))){s.labSession.followSeat=v==='main'?'':v;save();draw()}return true;
  case 'roomsound':RoomSound.toggle();return true;
  case 'stackinfo':selectedStack=selectedStack===v?'':v;draw();document.querySelector('[data-act="stackinfo:'+v+'"]')?.focus();return true;
+ case 'rv':if(!inMotion){s.rouletteVariant=['auto','light'].includes(v)?v:'classic';if(s.labSession?.game==='roulette')s.labSession.lightningMode=v==='light';save();go('roulette')}return true;
  case 'filter':lobbyFilter=v;draw();return true;
  case 'denom':if(!inMotion){stakes[page]=Number(v)*100;amountText[page]=v;draw()}return true;
  case 'mode':rouletteView=v;draw();return true;
