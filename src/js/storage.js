@@ -1,0 +1,2 @@
+// Private windows can block localStorage: keep the page working in memory.
+(function(){try{var k='__op_t';localStorage.setItem(k,'1');localStorage.removeItem(k)}catch(e){var m={};var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true})}catch(_){}}})()

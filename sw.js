@@ -1,7 +1,13 @@
-const cacheName='outplay-shell-28';
-const core=['./','./index.html','./manifest.webmanifest','./icon.svg','./media/live-host.webp','./media/studio-prive.webp',...['launch','watch','result'].map(pose=>'./media/dealer-'+pose+'.webp'),'./media/aurora-temple.webp','./vendor/three-0.160.1.mjs',...Array.from({length:5},(_,i)=>'./media/aurora-'+i+'.webp'),'./outplay-192.png','./outplay-512.png','./art/aurora-symbols.svg',...['roulette-render','pro-roulette','aurora-room','aurora-motion','lounge-games','theatre','profile-journey','live-stage','orbita','reveal-book','live-lab','style','studio','salon','table-room','percorso','outplay','cabinet','brand','roulette-live','bj-live','slot-live','controvoce','onboard','bet-panel','checkin','guide','autoplay','darkside','articles','slot-fx','pioggia-room','xray-lens','mobile'].map(x=>'./'+x+'.css'),...['roulette-render','pro-roulette','aurora-room','lounge-games','theatre','profile-journey','live-stage','orbita','reveal-book','live-lab','maths','table-engine','studio','salon','room-sound','wheel-studio','table-room','table-feedback','percorso','care','academy','draw-math','bj-strategy','poker-strategy','table-model','experiment-model','experiment-view','experiment-worker','cabinet','games','session','privacy','app','roulette-live','bj-live','slot-live','controvoce','onboard','bet-panel','checkin','guide','autoplay','darkside','articles','slot-fx','pioggia-model','pioggia-room','xray-lens'].map(x=>'./'+x+'.js')];
-self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(core))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('outplay-shell-')&&k!==cacheName).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||e.request.headers.has('range')||/\.mp4$/.test(u.pathname)||u.origin!==location.origin||(!core.some(p=>new URL(p,location.href).pathname===u.pathname)&&!/^\/(media|art)\//.test(u.pathname)))return;
- e.respondWith(fetch(e.request).then(async r=>{if(r.status===200&&!r.redirected){const c=await caches.open(cacheName);await c.put(e.request,r.clone())}return r}).catch(async()=>await caches.match(e.request)||Response.error()))});
-
+// The page loads from the network first and falls back to the last good copy.
+// Everything a person needs in a hard moment works offline.
+const V='642fee6a78',SHELL='outplay-app-'+V,MEDIA='outplay-media-1';
+const core=['./','bundle.js?v='+V,'bundle.css?v='+V,'storage.js?v='+V,'experiment-worker.js','manifest.webmanifest','icon.svg','media/archivo.woff2','outplay-192.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(core.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^outplay-/.test(n)&&n!==SHELL&&n!==MEDIA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+ const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||r.headers.has('range')||/\.(mp4|zip|txt)$/.test(u.pathname))return;
+ if(r.mode==='navigate'){e.respondWith(fetch(r).then(x=>{if(x.ok&&!x.redirected){const c=x.clone();e.waitUntil(caches.open(SHELL).then(k=>k.put('./',c)))}return x}).catch(async()=>await caches.match('./')||Response.error()));return}
+ if(u.search==='?v='+V){e.respondWith(caches.match(r).then(x=>x||fetch(r)));return}
+ if(/\/(media|art|vendor)\//.test(u.pathname)){e.respondWith(caches.open(MEDIA).then(async c=>{const hit=await c.match(r),net=fetch(r).then(x=>{if(x.status===200)void c.put(r,x.clone());return x});if(hit){net.catch(()=>{});return hit}return net}));return}
+ if(core.includes(u.pathname.split('/').pop()))e.respondWith(fetch(r).catch(async()=>await caches.match(r)||Response.error()));
+});
