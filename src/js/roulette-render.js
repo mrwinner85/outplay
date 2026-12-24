@@ -162,7 +162,7 @@ const RouletteRender=(()=>{
   }
   camera.updateProjectionMatrix();
  }
- let shared=null,loading=null,host=null,raf=0,observer=null,art=null,artReady=null,fallback=null,run=null,lastState={row:null,moving:false,camera:'total'},sizeKey='',failed=false;
+ let shared=null,loading=null,host=null,raf=0,observer=null,art=null,artReady=null,fallback=null,run=null,lastState={row:null,moving:false,camera:'total'},sizeKey='',failed=false,quality=1,lastFrame=0,slow=0;
  const mode=c=>({wide:'total',detail:'ball',auto:'total',total:'total',top:'top',ball:'ball'}[c]||'total');
  function markup(row,camera='total'){
   return '<div class="prive-wheel" data-prive-wheel data-wheel-camera="'+mode(camera)+'" role="img" aria-label="Ruota europea a zero singolo"><img class="prive-wheel-poster" src="media/wheel-studio.webp" alt=""></div>';
@@ -178,12 +178,31 @@ const RouletteRender=(()=>{
   // Reuse the photographed rotor, wood and spokes; use the same terminal pocket and timing as WebGL.
   WheelStudio.paint(ctx,art,n,active?{prior:run?.prior}:null,t,detail?'detail':'wide',reduced());
  }
+ // One finished frame, timed: a queue of slow frames would freeze the page before `pace` could notice.
+ function probe(w,h){
+  const {rig}=shared,gl=rig.renderer.getContext(),px=new Uint8Array(4);
+  const time=()=>{const t=performance.now();rig.renderer.render(rig.scene,rig.camera);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
+  aim(shared.T,rig,w,h,lastState.camera,null,false);
+  let ms=time();if(ms>60)ms=Math.min(ms,time());
+  if(ms>140)failed='slow';else if(ms>50)quality=.6;
+ }
  function resize(){
   if(!host||!shared)return;
   const w=Math.round(host.clientWidth),h=Math.round(host.clientHeight);
   if(w<2||h<2)return;
   const key=w+'x'+h;if(sizeKey===key)return;
-  sizeKey=key;shared.rig.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));shared.rig.renderer.setSize(w,h,false);
+  sizeKey=key;shared.rig.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65)*quality);shared.rig.renderer.setSize(w,h,false);probe(w,h);
+ }
+ // Without a real graphics card the 3D wheel can stall the whole table: first lower the resolution, then use the photographed wheel.
+ function drop3D(){
+  const canvas=shared?.rig.renderer.domElement;shared=null;failed=true;canvas?.remove();if(host)delete host.dataset.renderer;mountCanvas();
+ }
+ function pace(now,active){
+  const gap=lastFrame?now-lastFrame:0;lastFrame=active?now:0;
+  if(!active||!shared||!gap)return;
+  slow=gap>140?slow+1:Math.max(0,slow-1);
+  if(slow<3&&gap<900)return;
+  slow=0;if(quality===1&&gap<900){quality=.6;sizeKey=''}else if(art)drop3D();
  }
  function render(now){
   cancelAnimationFrame(raf);raf=0;if(!host?.isConnected||document.hidden)return;
@@ -191,8 +210,13 @@ const RouletteRender=(()=>{
   const active=!!(row&&moving&&run?.id===row.id&&!reduced());
   const t=active?clamp((now-run.at)/run.duration):1;
   const pose=trajectory(row?.outcome,run?.prior,t,active);
+  pace(performance.now(),active&&t<1);
   if(shared){
-   resize();const {T,rig}=shared;
+   resize();
+  }
+  if(shared&&failed==='slow'&&art)drop3D();
+  if(shared){
+   const {T,rig}=shared;
    for(let i=0;i<rig.lamps.length;i++){
     const light=row?.lightning?.[i],lamp=rig.lamps[i];lamp.mount.visible=!!light;
     if(light){
@@ -223,7 +247,7 @@ const RouletteRender=(()=>{
   }
   if(!loading&&!failed){
    loading=library().then(T=>{const rig=makeScene(T);shared={T,rig};sizeKey='';
-    rig.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();shared=null;failed=true;rig.renderer.domElement.remove();if(host)delete host.dataset.renderer;mountCanvas();render(performance.now())});
+    rig.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!shared)return;drop3D();render(performance.now())});
     mountCanvas();render(performance.now());
    }).catch(()=>{failed=true;mountCanvas();render(performance.now())});
   }
@@ -236,7 +260,7 @@ const RouletteRender=(()=>{
   mountCanvas();prepare();render(performance.now());
  }
  function leave(){cancelAnimationFrame(raf);raf=0;observer?.disconnect();host=null}
- if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(!document.hidden&&host?.isConnected)render(performance.now())});
+ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{lastFrame=0;if(!document.hidden&&host?.isConnected)render(performance.now())});
  return {markup,start,attach,leave,trajectory};
 })();
 

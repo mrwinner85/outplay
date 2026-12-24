@@ -1,6 +1,6 @@
 // The page loads from the network first and falls back to the last good copy.
 // Everything a person needs in a hard moment works offline.
-const V='731a827e19',SHELL='outplay-app-'+V,MEDIA='outplay-media-1';
+const V='642fee6a78',SHELL='outplay-app-'+V,MEDIA='outplay-media-1';
 const core=['./','bundle.js?v='+V,'bundle.css?v='+V,'storage.js?v='+V,'experiment-worker.js','manifest.webmanifest','icon.svg','media/archivo.woff2','outplay-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(core.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^outplay-/.test(n)&&n!==SHELL&&n!==MEDIA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
