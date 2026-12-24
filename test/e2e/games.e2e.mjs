@@ -5,7 +5,7 @@ const T=Date.now();
 await suite('games',async({ok,open,url})=>{
  const play=async(w,h,games)=>{
   const p=await open({w,h,state:'rich'});
-  for(const g of games)for(const x of [false,true]){
+  for(const g of games)for(const x of process.env.X?[process.env.X==='1']:[false,true]){
    const tag=w+' '+g+(x?' X ':' ');
    await p.evaluate(([g,x])=>{clearLedger();delete s.labSession;s.liveXray=x;s.pgsi=[];save();history.replaceState(null,'','#'+g)},[g,x]);await p.reload({timeout:20000});await p.waitForSelector('.theatre');
    await p.locator('[data-act="ck-in-skip"]:visible').click({timeout:5000}).catch(()=>{});await p.waitForTimeout(300);
