@@ -1,0 +1,15 @@
+{
+ "manifest_version": 3,
+ "name": "OUTPLAY, blocco dei siti di gioco",
+ "short_name": "OUTPLAY blocco",
+ "version": "1.0.0",
+ "description": "Ferma i siti di gioco d’azzardo su questo computer. Per togliere un sito servono 24 ore.",
+ "minimum_chrome_version": "110",
+ "icons": {"128": "icona.png"},
+ "action": {"default_title": "OUTPLAY blocco"},
+ "background": {"service_worker": "sfondo.js"},
+ "options_page": "opzioni.html",
+ "permissions": ["declarativeNetRequest", "storage", "alarms"],
+ "host_permissions": [],
+ "web_accessible_resources": [{"resources": ["fermo.html"], "matches": ["<all_urls>"]}]
+}

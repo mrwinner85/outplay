@@ -1,23 +1,23 @@
 {
   "id": "./",
-  "name": "OUTPLAY · Percorso personale",
+  "name": "OUTPLAY",
   "short_name": "OUTPLAY",
+  "description": "Smonta il gioco d’azzardo, un trucco alla volta. Gratis e anonimo.",
   "start_url": "./#oggi",
   "scope": "./",
   "display": "standalone",
   "lang": "it",
+  "dir": "ltr",
+  "categories": ["health", "lifestyle"],
   "background_color": "#100d0c",
   "theme_color": "#100d0c",
   "icons": [
-    {
-      "src": "outplay-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "outplay-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    {"src": "outplay-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "outplay-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "outplay-maschera.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Ho voglia di giocare", "short_name": "Voglia", "url": "./#voglia", "icons": [{"src": "outplay-192.png", "sizes": "192x192"}]},
+    {"name": "Le tue difese", "short_name": "Difese", "url": "./#protezioni", "icons": [{"src": "outplay-192.png", "sizes": "192x192"}]}
   ]
 }
